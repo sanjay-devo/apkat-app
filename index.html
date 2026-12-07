@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="color-scheme" content="light dark">
+  <title>Sign in · apkat Admin</title>
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d0d0d'/%3E%3Crect x='11' y='7' width='10' height='18' rx='2' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+</head>
+<body>
+  <button type="button" class="icon-btn theme-fab" id="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode"></button>
+  <main class="auth-page">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z M12 18h.01"/></svg>
+        </span>
+        <h1>apkat Admin</h1>
+        <p>Personal Device Management. Authorised administrators only.</p>
+      </div>
+
+      <form class="card auth-form" id="login-form" novalidate>
+        <div id="login-message" hidden></div>
+        <div class="field">
+          <label class="field-label" for="email">Email</label>
+          <input class="input" id="email" name="email" type="email" autocomplete="username" inputmode="email" required autofocus>
+        </div>
+        <div class="field">
+          <label class="field-label" for="password">Password</label>
+          <input class="input" id="password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <div class="auth-row">
+          <label class="check"><input type="checkbox" id="remember" checked> <span>Keep me signed in</span></label>
+          <button type="button" class="link-btn" id="forgot">Forgot password?</button>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="submit">Sign in</button>
+      </form>
+
+      <p class="auth-foot">Access requires a verified email and an active admin record. Every admin action is audit-logged.</p>
+    </div>
+  </main>
+  <noscript><p class="auth-foot">JavaScript is required to use the dashboard.</p></noscript>
+  <script type="module" src="js/login.js"></script>
+</body>
+</html>

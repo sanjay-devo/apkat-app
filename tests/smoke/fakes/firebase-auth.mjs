@@ -1,0 +1,11 @@
+const user = { uid: 'admin1', email: 'admin@example.com', emailVerified: true, reload: async () => {}, getIdToken: async () => 't' };
+const auth = { currentUser: user };
+export const getAuth = () => auth;
+export const onAuthStateChanged = (_a, cb) => { queueMicrotask(() => cb(auth.currentUser)); return () => {}; };
+export const signInWithEmailAndPassword = async () => ({ user });
+export const signOut = async () => { auth.currentUser = null; };
+export const sendEmailVerification = async () => {};
+export const sendPasswordResetEmail = async () => {};
+export const setPersistence = async () => {};
+export const browserLocalPersistence = {};
+export const browserSessionPersistence = {};

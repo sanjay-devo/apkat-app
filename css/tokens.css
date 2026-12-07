@@ -1,0 +1,88 @@
+/*
+ * Design tokens.
+ * Monochrome product chrome: near-black ink on near-white canvas, system font,
+ * full-pill 44px buttons, 36px sidebar rows at radius 10.
+ * Color is reserved for status only (info, success, danger, warning).
+ */
+:root {
+  --c-ink: #0d0d0d;
+  --c-ink-2: #5d5d5d;
+  --c-ink-3: #8f8f8f;
+  --c-canvas: #fcfcfc;
+  --c-surface: #ffffff;
+  --c-soft: #f3f3f3;
+  --c-soft-2: #ebebeb;
+  --c-border: #e8e8e8;
+  --c-border-strong: rgba(13, 13, 13, 0.2);
+  --c-primary: #0d0d0d;
+  --c-on-primary: #ffffff;
+  --c-primary-hover: #2e2e2e;
+  --c-hover: rgba(13, 13, 13, 0.05);
+  --c-pressed: rgba(13, 13, 13, 0.09);
+  --c-overlay: rgba(13, 13, 13, 0.4);
+
+  /* Status colors: never used for decoration */
+  --c-info: #0285ff;
+  --c-info-strong: #0169cc;
+  --c-success: #00a240;
+  --c-danger: #e02e2a;
+  --c-warning: #e25507;
+  --c-info-bg: rgba(2, 133, 255, 0.1);
+  --c-success-bg: rgba(0, 162, 64, 0.1);
+  --c-danger-bg: rgba(224, 46, 42, 0.1);
+  --c-warning-bg: rgba(226, 85, 7, 0.1);
+  --c-focus: #0285ff;
+
+  --font: ui-sans-serif, -apple-system, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 10px;
+  --r-xl: 12px;
+  --r-2xl: 16px;
+  --r-4xl: 24px;
+  --r-full: 9999px;
+
+  --h-sm: 28px;
+  --h-md: 32px;
+  --h-lg: 36px;
+  --h-xl: 40px;
+  --h-2xl: 44px;
+  --h-3xl: 48px;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.14);
+
+  --sidebar-w: 260px;
+  --sidebar-w-collapsed: 68px;
+  --topbar-h: 60px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --c-ink: #ffffff;
+  --c-ink-2: #cdcdcd;
+  --c-ink-3: #8f8f8f;
+  --c-canvas: #000000;
+  --c-surface: #212121;
+  --c-soft: #2f2f2f;
+  --c-soft-2: #414141;
+  --c-border: rgba(255, 255, 255, 0.1);
+  --c-border-strong: rgba(255, 255, 255, 0.24);
+  --c-primary: #ffffff;
+  --c-on-primary: #0d0d0d;
+  --c-primary-hover: #e3e3e3;
+  --c-hover: rgba(255, 255, 255, 0.06);
+  --c-pressed: rgba(255, 255, 255, 0.1);
+  --c-overlay: rgba(0, 0, 0, 0.6);
+  --c-info-bg: rgba(2, 133, 255, 0.18);
+  --c-success-bg: rgba(0, 162, 64, 0.18);
+  --c-danger-bg: rgba(224, 46, 42, 0.18);
+  --c-warning-bg: rgba(226, 85, 7, 0.18);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}

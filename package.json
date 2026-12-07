@@ -1,0 +1,20 @@
+{
+  "name": "apkat-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Personal Device Management \u2013 Admin Dashboard (Firebase). No build step: plain HTML, CSS and ES modules.",
+  "type": "module",
+  "scripts": {
+    "start": "npx --yes http-server . -p 5173 -c-1",
+    "check": "for f in $(find js tests -name '*.js' -o -name '*.mjs'); do node --check \"$f\" || exit 1; done",
+    "test": "node --test tests/*.test.js",
+    "deploy": "firebase deploy --only hosting,database",
+    "test:smoke": "node tests/smoke/run.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "jsdom": "^24.1.0"
+  }
+}

@@ -1,0 +1,425 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "deviceManagement": {
+      "admins": {
+        "$adminUid": {
+          ".read": "auth != null && auth.uid === $adminUid",
+          ".write": false
+        }
+      },
+      "users": {
+        ".read": "(auth != null && auth.token.email_verified === true && root.child('deviceManagement/admins/' + auth.uid + '/status').val() === 'active')",
+        ".indexOn": [
+          "profile/createdAt",
+          "presence/lastActive"
+        ],
+        "$uid": {
+          ".read": "(auth != null && auth.uid === $uid)",
+          ".write": "((auth != null && auth.token.email_verified === true && root.child('deviceManagement/admins/' + auth.uid + '/status').val() === 'active') || (auth != null && auth.uid === $uid)) && !newData.exists()",
+          "profile": {
+            ".write": "(auth != null && auth.uid === $uid)",
+            ".validate": "newData.hasChildren(['name', 'createdAt'])",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 100"
+            },
+            "email": {
+              ".validate": "newData.isString() && newData.val().length <= 254"
+            },
+            "phone": {
+              ".validate": "newData.isString() && newData.val().length <= 32"
+            },
+            "createdAt": {
+              ".validate": "newData.isNumber() && newData.val() <= now && (!data.exists() || data.val() === newData.val())"
+            },
+            "updatedAt": {
+              ".validate": "newData.isNumber() && newData.val() <= now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "device": {
+            ".write": "(auth != null && auth.uid === $uid)",
+            ".validate": "newData.hasChildren(['deviceId'])",
+            "deviceId": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 128"
+            },
+            "manufacturer": {
+              ".validate": "newData.isString() && newData.val().length <= 64"
+            },
+            "model": {
+              ".validate": "newData.isString() && newData.val().length <= 64"
+            },
+            "androidVersion": {
+              ".validate": "newData.isString() && newData.val().length <= 16"
+            },
+            "sdkInt": {
+              ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 100"
+            },
+            "appVersion": {
+              ".validate": "newData.isString() && newData.val().length <= 32"
+            },
+            "appVersionCode": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            },
+            "registeredAt": {
+              ".validate": "newData.isNumber() && newData.val() <= now"
+            },
+            "updatedAt": {
+              ".validate": "newData.isNumber() && newData.val() <= now"
+            },
+            "fcmToken": {
+              ".validate": "newData.isString() && newData.val().length <= 4096"
+            },
+            "fcmTokenUpdatedAt": {
+              ".validate": "newData.isNumber() && newData.val() <= now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "presence": {
+            ".write": "(auth != null && auth.uid === $uid)",
+            "online": {
+              ".validate": "newData.isBoolean()"
+            },
+            "lastActive": {
+              ".validate": "newData.isNumber() && newData.val() <= now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "consent": {
+            ".write": "(auth != null && auth.uid === $uid)",
+            "telemetry": {
+              ".validate": "newData.hasChildren(['granted', 'updatedAt'])",
+              "granted": {
+                ".validate": "newData.isBoolean()"
+              },
+              "updatedAt": {
+                ".validate": "newData.isNumber() && newData.val() <= now"
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "termsAcceptedAt": {
+              ".validate": "newData.isNumber() && newData.val() <= now"
+            },
+            "privacyPolicyVersion": {
+              ".validate": "newData.isString() && newData.val().length <= 32"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "permissions": {
+            "$permissionId": {
+              ".validate": "$permissionId.matches(/^[a-z][a-z0-9_]{1,63}$/)",
+              "deviceStatus": {
+                ".write": "(auth != null && auth.uid === $uid)",
+                ".validate": "newData.isString() && newData.val().matches(/^(GRANTED|DENIED|NOT_REQUESTED|UNAVAILABLE)$/)"
+              },
+              "consent": {
+                ".write": "(auth != null && auth.uid === $uid)",
+                ".validate": "newData.isString() && newData.val().matches(/^(GIVEN|DECLINED|WITHDRAWN|NOT_ASKED)$/)"
+              },
+              "updatedAt": {
+                ".write": "(auth != null && auth.uid === $uid)",
+                ".validate": "newData.isNumber() && newData.val() <= now"
+              },
+              "reportedBy": {
+                ".write": "(auth != null && auth.uid === $uid)",
+                ".validate": "newData.val() === 'device'"
+              },
+              "featureEnabled": {
+                ".write": "(auth != null && auth.token.email_verified === true && root.child('deviceManagement/admins/' + auth.uid + '/status').val() === 'active')",
+                ".validate": "newData.isBoolean()"
+              },
+              "featureUpdatedAt": {
+                ".write": "(auth != null && auth.token.email_verified === true && root.child('deviceManagement/admins/' + auth.uid + '/status').val() === 'active')",
+                ".validate": "newData.isNumber() && newData.val() <= now"
+              },
+              "featureUpdatedBy": {
+                ".write": "(auth != null && auth.token.email_verified === true && root.child('deviceManagement/admins/' + auth.uid + '/status').val() === 'active')",
+                ".validate": "newData.val() === auth.uid"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "telemetry": {
+            ".write": "(auth != null && auth.uid === $uid) && (!newData.exists() || root.child('deviceManagement/users/' + $uid + '/consent/telemetry/granted').val() === true)",
+            "battery": {
+              "level": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+              },
+              "charging": {
+                ".validate": "newData.isBoolean()"
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "storage": {
+              "totalBytes": {
+                ".validate": "newData.isNumber() && newData.val() >= 0"
+              },
+              "freeBytes": {
+                ".validate": "newData.isNumber() && newData.val() >= 0"
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "network": {
+              "type": {
+                ".validate": "newData.isString() && newData.val().matches(/^(WIFI|CELLULAR|ETHERNET|VPN|NONE|OTHER)$/)"
+              },
+              "connected": {
+                ".validate": "newData.isBoolean()"
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "updatedAt": {
+              ".validate": "newData.isNumber() && newData.val() <= now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "history": {
+            ".indexOn": [
+              "at"
+            ],
+            "$historyId": {
+              ".write": "((auth != null && auth.uid === $uid) && !data.exists()) || ((auth != null && auth.token.email_verified === true && root.child('deviceManagement/admins/' + auth.uid + '/status').val() === 'active') && !newData.exists())",
+              ".validate": "newData.hasChildren(['type', 'at'])",
+              "type": {
+                ".validate": "newData.isString() && newData.val().matches(/^(PERMISSION_CHANGE|CONSENT_CHANGE|TELEMETRY_CONSENT_CHANGE|DEVICE_REGISTERED)$/)"
+              },
+              "permissionId": {
+                ".validate": "newData.isString() && newData.val().length <= 64"
+              },
+              "from": {
+                ".validate": "newData.isString() && newData.val().length <= 32"
+              },
+              "to": {
+                ".validate": "newData.isString() && newData.val().length <= 32"
+              },
+              "at": {
+                ".validate": "newData.isNumber() && newData.val() <= now"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "permissionRegistry": {
+        ".read": "auth != null",
+        ".write": "(auth != null && auth.token.email_verified === true && root.child('deviceManagement/admins/' + auth.uid + '/status').val() === 'active')",
+        "$permissionId": {
+          ".validate": "$permissionId.matches(/^[a-z][a-z0-9_]{1,63}$/) && newData.hasChildren(['permissionId', 'name', 'enabled', 'displayOrder', 'createdAt', 'updatedAt'])",
+          "permissionId": {
+            ".validate": "newData.val() === $permissionId"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
+          },
+          "description": {
+            ".validate": "newData.isString() && newData.val().length <= 500"
+          },
+          "category": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "androidPermission": {
+            ".validate": "newData.isString() && newData.val().length <= 200"
+          },
+          "permissionType": {
+            ".validate": "newData.isString() && newData.val().matches(/^(RUNTIME|SPECIAL_ACCESS|SYSTEM_SERVICE|DEVICE_ADMIN|OTHER)$/)"
+          },
+          "icon": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "enabled": {
+            ".validate": "newData.isBoolean()"
+          },
+          "archived": {
+            ".validate": "newData.isBoolean()"
+          },
+          "requiresSpecialSettings": {
+            ".validate": "newData.isBoolean()"
+          },
+          "riskLevel": {
+            ".validate": "newData.isString() && newData.val().matches(/^(LOW|MEDIUM|HIGH|CRITICAL)$/)"
+          },
+          "displayOrder": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+          },
+          "minSdk": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 100"
+          },
+          "maxSdk": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 100"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber() && newData.val() <= now"
+          },
+          "updatedAt": {
+            ".validate": "newData.isNumber() && newData.val() <= now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "commands": {
+        ".read": "(auth != null && auth.token.email_verified === true && root.child('deviceManagement/admins/' + auth.uid + '/status').val() === 'active')",
+        "$uid": {
+          ".read": "(auth != null && auth.uid === $uid)",
+          ".write": "((auth != null && auth.token.email_verified === true && root.child('deviceManagement/admins/' + auth.uid + '/status').val() === 'active') || (auth != null && auth.uid === $uid)) && !newData.exists()",
+          ".indexOn": [
+            "status",
+            "createdAt"
+          ],
+          "$commandId": {
+            ".write": "(auth != null && auth.token.email_verified === true && root.child('deviceManagement/admins/' + auth.uid + '/status').val() === 'active') && (!data.exists() || !newData.exists())",
+            ".validate": "newData.hasChildren(['type', 'permissionId', 'status', 'requestedBy', 'createdAt', 'expiresAt']) && (data.exists() || (newData.child('status').val() === 'PENDING' && newData.child('requestedBy').val() === auth.uid && newData.child('expiresAt').val() > now))",
+            "type": {
+              ".validate": "newData.isString() && newData.val().matches(/^(REQUEST_PERMISSION|SHOW_EXPLANATION)$/)"
+            },
+            "permissionId": {
+              ".validate": "newData.isString() && (data.exists() || root.child('deviceManagement/permissionRegistry/' + newData.val()).exists())"
+            },
+            "message": {
+              ".validate": "newData.isString() && newData.val().length <= 500"
+            },
+            "status": {
+              ".write": "((auth != null && auth.token.email_verified === true && root.child('deviceManagement/admins/' + auth.uid + '/status').val() === 'active') && (data.val() === 'PENDING' || data.val() === 'DELIVERED') && (newData.val() === 'CANCELLED' || (newData.val() === 'EXPIRED' && data.parent().child('expiresAt').val() <= now))) || ((auth != null && auth.uid === $uid) && ((data.val() === 'PENDING' && newData.val() === 'DELIVERED') || ((data.val() === 'PENDING' || data.val() === 'DELIVERED') && (newData.val() === 'USER_APPROVED' || newData.val() === 'USER_DENIED') && !(data.parent().child('expiresAt').val() <= now)) || ((data.val() === 'PENDING' || data.val() === 'DELIVERED') && newData.val() === 'EXPIRED' && data.parent().child('expiresAt').val() <= now)))",
+              ".validate": "newData.isString() && newData.val().matches(/^(PENDING|DELIVERED|USER_APPROVED|USER_DENIED|EXPIRED|CANCELLED)$/)"
+            },
+            "requestedBy": {
+              ".validate": "newData.isString()"
+            },
+            "requestedByEmail": {
+              ".validate": "newData.isString() && newData.val().length <= 254"
+            },
+            "createdAt": {
+              ".validate": "newData.isNumber() && newData.val() <= now"
+            },
+            "expiresAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "updatedAt": {
+              ".write": "(auth != null && auth.token.email_verified === true && root.child('deviceManagement/admins/' + auth.uid + '/status').val() === 'active') || (auth != null && auth.uid === $uid)",
+              ".validate": "newData.isNumber() && newData.val() <= now"
+            },
+            "deliveredAt": {
+              ".write": "(auth != null && auth.uid === $uid)",
+              ".validate": "newData.isNumber() && newData.val() <= now"
+            },
+            "respondedAt": {
+              ".write": "(auth != null && auth.uid === $uid)",
+              ".validate": "newData.isNumber() && newData.val() <= now"
+            },
+            "cancelledAt": {
+              ".write": "(auth != null && auth.token.email_verified === true && root.child('deviceManagement/admins/' + auth.uid + '/status').val() === 'active')",
+              ".validate": "newData.isNumber() && newData.val() <= now"
+            },
+            "cancelledBy": {
+              ".write": "(auth != null && auth.token.email_verified === true && root.child('deviceManagement/admins/' + auth.uid + '/status').val() === 'active')",
+              ".validate": "newData.val() === auth.uid"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      },
+      "activityLogs": {
+        ".read": "(auth != null && auth.token.email_verified === true && root.child('deviceManagement/admins/' + auth.uid + '/status').val() === 'active')",
+        "$scope": {
+          ".write": "(auth != null && auth.token.email_verified === true && root.child('deviceManagement/admins/' + auth.uid + '/status').val() === 'active') && !newData.exists()",
+          ".indexOn": [
+            "timestamp"
+          ],
+          "$logId": {
+            ".write": "(auth != null && auth.token.email_verified === true && root.child('deviceManagement/admins/' + auth.uid + '/status').val() === 'active') && (!data.exists() || !newData.exists())",
+            ".validate": "newData.hasChildren(['action', 'actorUid', 'timestamp'])",
+            "action": {
+              ".validate": "newData.isString() && newData.val().matches(/^[A-Z_]{2,64}$/)"
+            },
+            "actorUid": {
+              ".validate": "newData.val() === auth.uid"
+            },
+            "actorEmail": {
+              ".validate": "newData.isString() && newData.val().length <= 254"
+            },
+            "summary": {
+              ".validate": "newData.isString() && newData.val().length <= 500"
+            },
+            "targetUid": {
+              ".validate": "newData.isString() && newData.val() === $scope"
+            },
+            "timestamp": {
+              ".validate": "newData.isNumber() && newData.val() <= now"
+            },
+            "details": {
+              "$key": {
+                ".validate": "(newData.isString() && newData.val().length <= 300) || newData.isNumber() || newData.isBoolean()"
+              }
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      },
+      "systemSettings": {
+        ".read": "(auth != null && auth.token.email_verified === true && root.child('deviceManagement/admins/' + auth.uid + '/status').val() === 'active')",
+        ".write": "(auth != null && auth.token.email_verified === true && root.child('deviceManagement/admins/' + auth.uid + '/status').val() === 'active')",
+        "dataRetentionDays": {
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 3650"
+        },
+        "defaultCommandExpiryHours": {
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 720"
+        },
+        "schemaVersion": {
+          ".validate": "newData.isNumber() && newData.val() >= 1"
+        },
+        "updatedAt": {
+          ".validate": "newData.isNumber() && newData.val() <= now"
+        },
+        "updatedBy": {
+          ".validate": "newData.val() === auth.uid"
+        },
+        "public": {
+          ".read": "auth != null",
+          "minAppVersionCode": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      },
+      "$other": {
+        ".validate": false
+      }
+    }
+  }
+}
