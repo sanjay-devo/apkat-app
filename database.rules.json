@@ -355,7 +355,7 @@
             ".write": "(auth != null && auth.token.email_verified === true && root.child('deviceManagement/admins/' + auth.uid + '/status').val() === 'active') && (!data.exists() || !newData.exists())",
             ".validate": "newData.hasChildren(['type', 'permissionId', 'status', 'requestedBy', 'createdAt', 'expiresAt']) && (data.exists() || (newData.child('status').val() === 'PENDING' && newData.child('requestedBy').val() === auth.uid && newData.child('expiresAt').val() > now))",
             "type": {
-              ".validate": "newData.isString() && newData.val().matches(/^(REQUEST_PERMISSION|SHOW_EXPLANATION)$/)"
+              ".validate": "newData.isString() && newData.val().matches(/^(REQUEST_PERMISSION|SHOW_EXPLANATION|REQUEST_DATA_SHARING)$/)"
             },
             "permissionId": {
               ".validate": "newData.isString() && (data.exists() || root.child('deviceManagement/permissionRegistry/' + newData.val()).exists())"
