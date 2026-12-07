@@ -146,7 +146,7 @@ A permission with no entry, or no `deviceStatus`, is shown as **Not reported** a
   "cancelledBy": null
 }
 ```
-- `type` ∈ `REQUEST_PERMISSION, SHOW_EXPLANATION`. `permissionId` must exist in the registry when the command is created.
+- `type` ∈ `REQUEST_PERMISSION, SHOW_EXPLANATION, REQUEST_DATA_SHARING`. `REQUEST_DATA_SHARING` asks the user to review and independently approve a data-sharing module; it never grants Android access or changes consent itself. `permissionId` must exist in the registry when the command is created.
 - **Lifecycle** (enforced per transition in the rules):
 
 | From | To | Who | Extra fields |
