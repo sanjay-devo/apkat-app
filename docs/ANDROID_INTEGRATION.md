@@ -177,7 +177,7 @@ fun listenToCommands(uid: String) = Db.commands(uid)
 ```
 Also listen with `equalTo("DELIVERED")`, or listen to all of `commands/{uid}`, so the app can dismiss its UI when the admin sets `CANCELLED`.
 
-Command fields: `type` (`REQUEST_PERMISSION` | `SHOW_EXPLANATION`), `permissionId`, optional `message` (plain text, ≤ 500; render it as text, never as HTML), `expiresAt`.
+Command fields: `type` (`REQUEST_PERMISSION` | `SHOW_EXPLANATION` | `REQUEST_DATA_SHARING`), `permissionId`, optional `message` (plain text, ≤ 500; render it as text, never as HTML), `expiresAt`.
 
 ## 8. Updating command status
 
@@ -198,6 +198,7 @@ Flow:
 1. On receipt: if `expiresAt <= serverNow`, call `expire`. Otherwise call `markDelivered`.
 2. `REQUEST_PERMISSION`: show a rationale screen with `message`, then launch the system request.
    `SHOW_EXPLANATION`: show the explanation only.
+   `REQUEST_DATA_SHARING`: show the exact data module, fields, purpose and retention policy; ask for separate in-app consent; do not launch an OS permission dialog unless separately required and requested.
 3. When the user accepts or declines your screen, call `respond(approved)`. The rules reject this after `expiresAt`.
 4. After any system dialog, **re-check and report the real status** (section 5). The admin reads the outcome from `deviceStatus`, not from `USER_APPROVED`.
 
