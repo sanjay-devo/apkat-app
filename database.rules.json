@@ -223,6 +223,43 @@
           },
           "$other": {
             ".validate": false
+          },
+          "dataSharingSettings": {
+            ".write": "(auth != null && auth.uid === $uid)",
+            "$moduleId": {
+              ".validate": "newData.hasChildren(['enabled', 'consentStatus', 'updatedAt'])",
+              "enabled": {
+                ".validate": "newData.isBoolean()"
+              },
+              "consentStatus": {
+                ".validate": "newData.isString() && newData.val().matches(/^(GIVEN|DECLINED|WITHDRAWN|NOT_ASKED)$/)"
+              },
+              "updatedAt": {
+                ".validate": "newData.isNumber() && newData.val() <= now"
+              },
+              "purpose": {
+                ".validate": "newData.isString() && newData.val().length <= 300"
+              },
+              "policyVersion": {
+                ".validate": "newData.isString() && newData.val().length <= 32"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "sharedData": {
+            "$moduleId": {
+              ".write": "(auth != null && auth.uid === $uid) && root.child('deviceManagement/users/' + $uid + '/dataSharingSettings/' + $moduleId + '/enabled').val() === true && root.child('deviceManagement/users/' + $uid + '/dataSharingSettings/' + $moduleId + '/consentStatus').val() === 'GIVEN'",
+              ".validate": "newData.hasChildren(['updatedAt'])",
+              "updatedAt": {
+                ".validate": "newData.isNumber() && newData.val() <= now"
+              },
+              "records": {},
+              "$other": {
+                ".validate": false
+              }
+            }
           }
         }
       },
@@ -281,6 +318,27 @@
           },
           "$other": {
             ".validate": false
+          },
+          "dataModuleId": {
+            ".validate": "newData.isString() && newData.val().matches(/^[a-z][a-z0-9_]{1,63}$/)"
+          },
+          "supportedCapabilities": {
+            ".validate": "newData.isString() && newData.val().length <= 500"
+          },
+          "dataSchema": {
+            ".validate": "newData.hasChildren(['fields'])"
+          },
+          "consentRequired": {
+            ".validate": "newData.isBoolean()"
+          },
+          "collectionMode": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "retentionPolicy": {
+            ".validate": "newData.isString() && newData.val().length <= 300"
+          },
+          "androidImplementation": {
+            ".validate": "newData.isString() && newData.val().length <= 500"
           }
         }
       },
