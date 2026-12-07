@@ -175,6 +175,17 @@ export function validateRegistryEntry(values, { isNew = false, existingIds = new
   if (values.permissionType && !PERMISSION_TYPES.includes(values.permissionType)) errors.permissionType = 'Unknown type.';
   if (values.riskLevel && !RISK_LEVELS.includes(values.riskLevel)) errors.riskLevel = 'Unknown risk level.';
   if (str(values.icon).length > 40) errors.icon = 'Icon name too long.';
+  if (str(values.dataModuleId).length > 64 || (values.dataModuleId && !/^[a-z][a-z0-9_]{1,63}$/.test(values.dataModuleId))) errors.dataModuleId = 'Use a lowercase module ID (letters, digits and underscores).';
+  if (str(values.supportedCapabilities).length > 500) errors.supportedCapabilities = 'Keep capabilities under 500 characters.';
+  if (str(values.collectionMode).length > 40) errors.collectionMode = 'Keep collection mode under 40 characters.';
+  if (str(values.retentionPolicy).length > 300) errors.retentionPolicy = 'Keep retention policy under 300 characters.';
+  if (str(values.androidImplementation).length > 500) errors.androidImplementation = 'Keep implementation notes under 500 characters.';
+  if (values.dataSchema) {
+    try {
+      const parsed = typeof values.dataSchema === 'string' ? JSON.parse(values.dataSchema) : values.dataSchema;
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || !Array.isArray(parsed.fields)) errors.dataSchema = 'Schema must be a JSON object containing a fields array.';
+    } catch { errors.dataSchema = 'Enter valid JSON for the data schema.'; }
+  }
   for (const k of ['minSdk', 'maxSdk']) {
     const v = values[k];
     if (v !== '' && v != null && (!Number.isInteger(Number(v)) || Number(v) < 1 || Number(v) > 100)) errors[k] = 'Enter an API level between 1 and 100.';
@@ -207,6 +218,13 @@ export function toRegistryRecord(values) {
     displayOrder: numOrNull(values.displayOrder) ?? 0,
     minSdk: numOrNull(values.minSdk),
     maxSdk: numOrNull(values.maxSdk),
+    dataModuleId: str(values.dataModuleId).trim(),
+    supportedCapabilities: str(values.supportedCapabilities).trim(),
+    dataSchema: values.dataSchema ? (typeof values.dataSchema === 'string' ? JSON.parse(values.dataSchema) : values.dataSchema) : null,
+    consentRequired: values.consentRequired !== false,
+    collectionMode: str(values.collectionMode).trim(),
+    retentionPolicy: str(values.retentionPolicy).trim(),
+    androidImplementation: str(values.androidImplementation).trim(),
   };
 }
 
