@@ -210,3 +210,18 @@ Cleanup runs when an admin starts it. To run it on a schedule, add a scheduled C
 
 ## Scaling note
 The dashboard listens to `users`, `commands` and `activityLogs` as whole nodes, through one shared listener per path. That is right for a private fleet of up to a few thousand devices. For larger fleets, move counters into Cloud Function–maintained aggregates and page logs with `orderByChild('timestamp').limitToLast(n)`.
+
+
+## Permission-wise shared data modules (additive schema extension)
+
+Permission registry entries may optionally define `dataModuleId`, `supportedCapabilities`, `dataSchema`, `consentRequired`, `collectionMode`, `retentionPolicy`, and `androidImplementation`. The user profile's **Shared Data** tab renders modules dynamically from active registry entries with a dataModuleId.
+
+Data-sharing consent is separate from Android permission status. The device must first write `dataSharingSettings/{moduleId}` with `enabled=true` and `consentStatus=GIVEN`. Only then can it write `sharedData/{moduleId}`. On withdrawal, stop future writes and delete the module's previously shared data.
+
+Initial modules:
+- `location`: user-approved current location and authorized history.
+- `selected_contacts`: only contacts individually selected by the user.
+- `usage_summary`: aggregate usage summaries the user opted to share.
+- `shared_files`: metadata for files selected through Android's document picker.
+
+SMS, call-log and notification contents are not supported data modules. Camera and microphone remain permission/capability status only. New modules require a matching APK implementation; adding registry metadata alone does not create Android functionality.
