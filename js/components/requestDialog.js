@@ -49,11 +49,11 @@ export function openRequestDialog({ users = [], registry = [], uid = '', permiss
   const fExp = field({ label: 'Expires after (hours)', control: expiry, help: `1–${MAX_EXPIRY_HOURS} hours. Unanswered requests expire automatically.` });
 
   const body = h('div', { class: 'stack' },
-    notice('The request is delivered to the user’s phone. Only the user can grant or deny the Android permission there; the app then reports the real status.', { tone: 'info' }),
+    notice(type === COMMAND_TYPE.REQUEST_DATA_SHARING ? 'This asks the user to review and independently approve a data-sharing category. It does not grant an Android permission or enable sharing.' : 'The request is delivered to the user’s phone. Only the user can grant or deny the Android permission there; the app then reports the real status.', { tone: 'info' }),
     h('div', { class: 'form-grid' }, fUser.el, fType.el, fPerm.el, fExp.el, fMsg.el));
 
   openModal({
-    title: 'New permission request',
+    title: typeSel.value === COMMAND_TYPE.REQUEST_DATA_SHARING ? 'New data-sharing request' : 'New permission request',
     body,
     actions: [
       { label: 'Cancel', variant: 'secondary' },
