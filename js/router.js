@@ -9,7 +9,7 @@ import { skeletonPage, errorState } from './components/feedback.js';
 export const ROUTES = Object.freeze([
   { pattern: /^\/overview$/, view: 'overview', nav: 'overview', title: 'Overview' },
   { pattern: /^\/users$/, view: 'users', nav: 'users', title: 'Users & Devices' },
-  { pattern: /^\/users\/([^/]+)(?:\/([a-z]+))?$/, view: 'userProfile', nav: 'users', title: 'User profile', params: ['uid', 'tab'] },
+  { pattern: /^\/users\/([^/]+)(?:\/([a-z-]+))?$/, view: 'userProfile', nav: 'users', title: 'User profile', params: ['uid', 'tab'] },
   { pattern: /^\/permissions$/, view: 'permissions', nav: 'permissions', title: 'Permission Management' },
   { pattern: /^\/monitoring$/, view: 'monitoring', nav: 'monitoring', title: 'Device Monitoring' },
   { pattern: /^\/requests$/, view: 'requests', nav: 'requests', title: 'Permission Requests' },
