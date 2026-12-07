@@ -29,6 +29,8 @@ store.data = { deviceManagement: {
       device: { deviceId: 'dev-abc-123', manufacturer: 'Google', model: 'Pixel 8', androidVersion: '14', sdkInt: 34, appVersion: '1.0.0', appVersionCode: 1, fcmToken: 'tok' },
       presence: { online: true, lastActive: now },
       consent: { telemetry: { granted: true, updatedAt: now } },
+      dataSharingSettings: { selected_contacts: { enabled: true, consentStatus: 'GIVEN', updatedAt: now, purpose: 'User-selected contacts' } },
+      sharedData: { selected_contacts: { updatedAt: now, records: { c1: { displayName: 'Asha Contact', phoneNumber: '+91 9000000000', updatedAt: now } } } },
       telemetry: { battery: { level: 12, charging: false }, storage: { totalBytes: 128e9, freeBytes: 20e9 }, network: { type: 'WIFI', connected: true }, updatedAt: now },
       history: { h1: { type: 'PERMISSION_CHANGE', permissionId: 'camera', from: 'NOT_REQUESTED', to: 'GRANTED', at: now - 1000 } } },
     u2: { profile: { name: 'Ben', createdAt: now - 2 * 864e5 }, device: { deviceId: 'dev-2', model: 'A52', sdkInt: 30 }, presence: { online: false, lastActive: now - 3 * 864e5 } },
@@ -107,6 +109,9 @@ for (const tab of ['profile', 'device', 'telemetry', 'history']) {
   check(!text().includes('Could not'), `profile tab ${tab} renders`);
 }
 check(text().includes('Camera'), 'history shows device permission change');
+await go('#/users/u1/shared-data');
+check(text().includes('Shared Data') && text().includes('Selected contacts'), 'permission-wise shared data tab renders registry modules');
+check(text().includes('Asha Contact') && text().includes('+91 9000000000'), 'user-approved shared contact record renders');
 await go('#/users/u2/telemetry');
 check(text().includes('No telemetry consent'), 'telemetry hidden without consent');
 
