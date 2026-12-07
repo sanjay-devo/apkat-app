@@ -132,7 +132,7 @@ export function mount(root) {
   function openEditor(entry) {
     const isNew = !entry;
     const nextOrder = (registry.filter((x) => !x.archived).sort(byDisplayOrder).at(-1)?.displayOrder ?? 0) + 10;
-    const values = isNew ? { ...DEFAULT_ENTRY_VALUES, displayOrder: nextOrder } : { ...entry };
+    const values = isNew ? { ...DEFAULT_ENTRY_VALUES, consentRequired: true, displayOrder: nextOrder } : { ...entry, dataSchema: entry.dataSchema ? JSON.stringify(entry.dataSchema, null, 2) : '' };
     const categories = [...new Set(registry.map((e) => e.category))].sort();
     const form = schemaForm(REGISTRY_FIELDS, values, { isNew, datalists: { categories } });
 
