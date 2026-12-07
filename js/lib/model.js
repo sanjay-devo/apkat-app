@@ -54,6 +54,8 @@ export function normalizeUser(uid, raw) {
       privacyPolicyVersion: str(c.privacyPolicyVersion),
     },
     telemetry: obj(r.telemetry),
+    sharedData: obj(r.sharedData),
+    dataSharingSettings: obj(r.dataSharingSettings),
     history: obj(r.history),
   };
 }
@@ -114,6 +116,13 @@ export function normalizeRegistryEntry(id, v) {
     displayOrder: num(e.displayOrder) ?? 9999,
     minSdk: num(e.minSdk),
     maxSdk: num(e.maxSdk),
+    dataModuleId: str(e.dataModuleId),
+    supportedCapabilities: str(e.supportedCapabilities),
+    dataSchema: obj(e.dataSchema),
+    consentRequired: e.consentRequired !== false,
+    collectionMode: str(e.collectionMode),
+    retentionPolicy: str(e.retentionPolicy),
+    androidImplementation: str(e.androidImplementation),
     createdAt: num(e.createdAt),
     updatedAt: num(e.updatedAt),
   };
