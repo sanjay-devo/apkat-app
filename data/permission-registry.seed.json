@@ -2,35 +2,326 @@
   "description": "Default Permission Registry entries. Seeded by the admin 'Seed defaults' action, which writes only entries that are missing. These are registry definitions, not guarantees of availability on every Android version.",
   "schemaVersion": 1,
   "permissions": [
-    { "permissionId": "camera", "name": "Camera", "category": "Media", "androidPermission": "android.permission.CAMERA", "permissionType": "RUNTIME", "icon": "camera", "riskLevel": "HIGH", "requiresSpecialSettings": false, "enabled": true, "displayOrder": 10,
-      "description": "Lets the app use the camera for features the user starts, such as scanning or photo capture." },
-    { "permissionId": "microphone", "name": "Microphone", "category": "Media", "androidPermission": "android.permission.RECORD_AUDIO", "permissionType": "RUNTIME", "icon": "mic", "riskLevel": "HIGH", "requiresSpecialSettings": false, "enabled": true, "displayOrder": 20,
-      "description": "Lets the app record audio for features the user starts. No recordings are uploaded to this dashboard." },
-    { "permissionId": "fine_location", "name": "Fine Location", "category": "Location", "androidPermission": "android.permission.ACCESS_FINE_LOCATION", "permissionType": "RUNTIME", "icon": "map-pin", "riskLevel": "HIGH", "requiresSpecialSettings": false, "enabled": true, "displayOrder": 30,
-      "description": "Precise location while the app is in use." },
-    { "permissionId": "background_location", "name": "Background Location", "category": "Location", "androidPermission": "android.permission.ACCESS_BACKGROUND_LOCATION", "permissionType": "RUNTIME", "icon": "navigation", "riskLevel": "CRITICAL", "requiresSpecialSettings": true, "minSdk": 29, "enabled": true, "displayOrder": 40,
-      "description": "Location while the app is not in use. Android 11+ requires the user to choose 'Allow all the time' in Settings, after Fine Location is granted." },
-    { "permissionId": "contacts", "name": "Contacts", "category": "Personal data", "androidPermission": "android.permission.READ_CONTACTS", "permissionType": "RUNTIME", "icon": "user", "riskLevel": "HIGH", "requiresSpecialSettings": false, "enabled": true, "displayOrder": 50,
-      "description": "Access to the device contacts for an on-device feature. Contact lists are never uploaded to this dashboard." },
-    { "permissionId": "phone", "name": "Phone", "category": "Telephony", "androidPermission": "android.permission.READ_PHONE_STATE", "permissionType": "RUNTIME", "icon": "phone", "riskLevel": "MEDIUM", "requiresSpecialSettings": false, "enabled": true, "displayOrder": 60,
-      "description": "Read basic phone state, such as whether a call is in progress." },
-    { "permissionId": "sms", "name": "SMS", "category": "Telephony", "androidPermission": "android.permission.READ_SMS", "permissionType": "RUNTIME", "icon": "message", "riskLevel": "CRITICAL", "requiresSpecialSettings": false, "enabled": false, "displayOrder": 70,
-      "description": "Restricted by Google Play policy. Disabled by default; enable only for an approved use case. Message contents are never collected by this system." },
-    { "permissionId": "call_logs", "name": "Call Logs", "category": "Telephony", "androidPermission": "android.permission.READ_CALL_LOG", "permissionType": "RUNTIME", "icon": "clock", "riskLevel": "CRITICAL", "requiresSpecialSettings": false, "enabled": false, "displayOrder": 80,
-      "description": "Restricted by Google Play policy. Disabled by default; enable only for an approved use case. Call logs and recordings are never collected by this system." },
-    { "permissionId": "all_files_access", "name": "All Files Access", "category": "Storage", "androidPermission": "android.permission.MANAGE_EXTERNAL_STORAGE", "permissionType": "SPECIAL_ACCESS", "icon": "folder", "riskLevel": "CRITICAL", "requiresSpecialSettings": true, "minSdk": 30, "enabled": true, "displayOrder": 90,
-      "description": "Broad file access granted in Settings > Special app access. Restricted by Google Play policy." },
-    { "permissionId": "accessibility", "name": "Accessibility", "category": "System", "androidPermission": "android.permission.BIND_ACCESSIBILITY_SERVICE", "permissionType": "SYSTEM_SERVICE", "icon": "eye", "riskLevel": "CRITICAL", "requiresSpecialSettings": true, "enabled": true, "displayOrder": 100,
-      "description": "The user enables the app's accessibility service in Settings > Accessibility. Use only for genuine accessibility features." },
-    { "permissionId": "usage_access", "name": "Usage Access", "category": "System", "androidPermission": "android.permission.PACKAGE_USAGE_STATS", "permissionType": "SPECIAL_ACCESS", "icon": "bar-chart", "riskLevel": "HIGH", "requiresSpecialSettings": true, "enabled": true, "displayOrder": 110,
-      "description": "App usage statistics, granted in Settings > Usage access." },
-    { "permissionId": "notifications", "name": "Notifications", "category": "System", "androidPermission": "android.permission.POST_NOTIFICATIONS", "permissionType": "RUNTIME", "icon": "bell", "riskLevel": "LOW", "requiresSpecialSettings": false, "minSdk": 33, "enabled": true, "displayOrder": 120,
-      "description": "Lets the app show notifications (runtime permission on Android 13+). Notification contents from other apps are never collected." },
-    { "permissionId": "display_over_apps", "name": "Display Over Other Apps", "category": "System", "androidPermission": "android.permission.SYSTEM_ALERT_WINDOW", "permissionType": "SPECIAL_ACCESS", "icon": "layers", "riskLevel": "HIGH", "requiresSpecialSettings": true, "enabled": true, "displayOrder": 130,
-      "description": "Draw over other apps, granted in Settings > Display over other apps." },
-    { "permissionId": "bluetooth", "name": "Bluetooth", "category": "Connectivity", "androidPermission": "android.permission.BLUETOOTH_CONNECT", "permissionType": "RUNTIME", "icon": "bluetooth", "riskLevel": "MEDIUM", "requiresSpecialSettings": false, "minSdk": 31, "enabled": true, "displayOrder": 140,
-      "description": "Connect to paired Bluetooth devices (runtime permission on Android 12+)." },
-    { "permissionId": "device_admin", "name": "Device Admin", "category": "System", "androidPermission": "android.permission.BIND_DEVICE_ADMIN", "permissionType": "DEVICE_ADMIN", "icon": "shield", "riskLevel": "CRITICAL", "requiresSpecialSettings": true, "enabled": true, "displayOrder": 150,
-      "description": "Device administrator activation, approved by the user in a system screen. Can be deactivated by the user at any time." }
+    {
+      "permissionId": "camera",
+      "name": "Camera",
+      "category": "Media",
+      "androidPermission": "android.permission.CAMERA",
+      "permissionType": "RUNTIME",
+      "icon": "camera",
+      "riskLevel": "HIGH",
+      "requiresSpecialSettings": false,
+      "enabled": true,
+      "displayOrder": 10,
+      "description": "Lets the app use the camera for features the user starts, such as scanning or photo capture."
+    },
+    {
+      "permissionId": "microphone",
+      "name": "Microphone",
+      "category": "Media",
+      "androidPermission": "android.permission.RECORD_AUDIO",
+      "permissionType": "RUNTIME",
+      "icon": "mic",
+      "riskLevel": "HIGH",
+      "requiresSpecialSettings": false,
+      "enabled": true,
+      "displayOrder": 20,
+      "description": "Lets the app record audio for features the user starts. No recordings are uploaded to this dashboard."
+    },
+    {
+      "permissionId": "fine_location",
+      "name": "Fine Location",
+      "category": "Location",
+      "androidPermission": "android.permission.ACCESS_FINE_LOCATION",
+      "permissionType": "RUNTIME",
+      "icon": "map-pin",
+      "riskLevel": "HIGH",
+      "requiresSpecialSettings": false,
+      "enabled": true,
+      "displayOrder": 30,
+      "description": "Precise location while the app is in use.",
+      "dataModuleId": "location",
+      "supportedCapabilities": "current_location,user_approved_location_history",
+      "dataSchema": {
+        "fields": [
+          {
+            "key": "latitude",
+            "label": "Latitude"
+          },
+          {
+            "key": "longitude",
+            "label": "Longitude"
+          },
+          {
+            "key": "accuracyMeters",
+            "label": "Accuracy (m)"
+          },
+          {
+            "key": "capturedAt",
+            "label": "Captured at"
+          }
+        ]
+      },
+      "consentRequired": true,
+      "collectionMode": "USER_SELECTED",
+      "retentionPolicy": "User-controlled; revoke sharing to stop future sync and request deletion",
+      "androidImplementation": "Requires matching Kotlin implementation and explicit in-app consent"
+    },
+    {
+      "permissionId": "background_location",
+      "name": "Background Location",
+      "category": "Location",
+      "androidPermission": "android.permission.ACCESS_BACKGROUND_LOCATION",
+      "permissionType": "RUNTIME",
+      "icon": "navigation",
+      "riskLevel": "CRITICAL",
+      "requiresSpecialSettings": true,
+      "minSdk": 29,
+      "enabled": true,
+      "displayOrder": 40,
+      "description": "Location while the app is not in use. Android 11+ requires the user to choose 'Allow all the time' in Settings, after Fine Location is granted.",
+      "dataModuleId": "location",
+      "supportedCapabilities": "current_location,user_approved_location_history",
+      "dataSchema": {
+        "fields": [
+          {
+            "key": "latitude",
+            "label": "Latitude"
+          },
+          {
+            "key": "longitude",
+            "label": "Longitude"
+          },
+          {
+            "key": "accuracyMeters",
+            "label": "Accuracy (m)"
+          },
+          {
+            "key": "capturedAt",
+            "label": "Captured at"
+          }
+        ]
+      },
+      "consentRequired": true,
+      "collectionMode": "USER_SELECTED",
+      "retentionPolicy": "User-controlled; revoke sharing to stop future sync and request deletion",
+      "androidImplementation": "Requires matching Kotlin implementation and explicit in-app consent"
+    },
+    {
+      "permissionId": "contacts",
+      "name": "Contacts",
+      "category": "Personal data",
+      "androidPermission": "android.permission.READ_CONTACTS",
+      "permissionType": "RUNTIME",
+      "icon": "user",
+      "riskLevel": "HIGH",
+      "requiresSpecialSettings": false,
+      "enabled": true,
+      "displayOrder": 50,
+      "description": "Access to the device contacts for an on-device feature. Contact lists are never uploaded to this dashboard.",
+      "dataModuleId": "selected_contacts",
+      "supportedCapabilities": "user_selected_contacts",
+      "dataSchema": {
+        "fields": [
+          {
+            "key": "displayName",
+            "label": "Name"
+          },
+          {
+            "key": "phoneNumber",
+            "label": "Phone number"
+          },
+          {
+            "key": "email",
+            "label": "Email"
+          }
+        ]
+      },
+      "consentRequired": true,
+      "collectionMode": "USER_SELECTED",
+      "retentionPolicy": "User-controlled; revoke sharing to stop future sync and request deletion",
+      "androidImplementation": "Requires matching Kotlin implementation and explicit in-app consent"
+    },
+    {
+      "permissionId": "phone",
+      "name": "Phone",
+      "category": "Telephony",
+      "androidPermission": "android.permission.READ_PHONE_STATE",
+      "permissionType": "RUNTIME",
+      "icon": "phone",
+      "riskLevel": "MEDIUM",
+      "requiresSpecialSettings": false,
+      "enabled": true,
+      "displayOrder": 60,
+      "description": "Read basic phone state, such as whether a call is in progress."
+    },
+    {
+      "permissionId": "sms",
+      "name": "SMS",
+      "category": "Telephony",
+      "androidPermission": "android.permission.READ_SMS",
+      "permissionType": "RUNTIME",
+      "icon": "message",
+      "riskLevel": "CRITICAL",
+      "requiresSpecialSettings": false,
+      "enabled": false,
+      "displayOrder": 70,
+      "description": "Restricted by Google Play policy. Disabled by default; enable only for an approved use case. Message contents are never collected by this system."
+    },
+    {
+      "permissionId": "call_logs",
+      "name": "Call Logs",
+      "category": "Telephony",
+      "androidPermission": "android.permission.READ_CALL_LOG",
+      "permissionType": "RUNTIME",
+      "icon": "clock",
+      "riskLevel": "CRITICAL",
+      "requiresSpecialSettings": false,
+      "enabled": false,
+      "displayOrder": 80,
+      "description": "Restricted by Google Play policy. Disabled by default; enable only for an approved use case. Call logs and recordings are never collected by this system."
+    },
+    {
+      "permissionId": "all_files_access",
+      "name": "All Files Access",
+      "category": "Storage",
+      "androidPermission": "android.permission.MANAGE_EXTERNAL_STORAGE",
+      "permissionType": "SPECIAL_ACCESS",
+      "icon": "folder",
+      "riskLevel": "CRITICAL",
+      "requiresSpecialSettings": true,
+      "minSdk": 30,
+      "enabled": true,
+      "displayOrder": 90,
+      "description": "Broad file access granted in Settings > Special app access. Restricted by Google Play policy.",
+      "dataModuleId": "shared_files",
+      "supportedCapabilities": "user_selected_file_metadata",
+      "dataSchema": {
+        "fields": [
+          {
+            "key": "fileName",
+            "label": "File name"
+          },
+          {
+            "key": "mimeType",
+            "label": "Type"
+          },
+          {
+            "key": "sizeBytes",
+            "label": "Size (bytes)"
+          },
+          {
+            "key": "sharedAt",
+            "label": "Shared at"
+          }
+        ]
+      },
+      "consentRequired": true,
+      "collectionMode": "USER_SELECTED",
+      "retentionPolicy": "User-controlled; revoke sharing to stop future sync and request deletion",
+      "androidImplementation": "Requires matching Kotlin implementation and explicit in-app consent"
+    },
+    {
+      "permissionId": "accessibility",
+      "name": "Accessibility",
+      "category": "System",
+      "androidPermission": "android.permission.BIND_ACCESSIBILITY_SERVICE",
+      "permissionType": "SYSTEM_SERVICE",
+      "icon": "eye",
+      "riskLevel": "CRITICAL",
+      "requiresSpecialSettings": true,
+      "enabled": true,
+      "displayOrder": 100,
+      "description": "The user enables the app's accessibility service in Settings > Accessibility. Use only for genuine accessibility features."
+    },
+    {
+      "permissionId": "usage_access",
+      "name": "Usage Access",
+      "category": "System",
+      "androidPermission": "android.permission.PACKAGE_USAGE_STATS",
+      "permissionType": "SPECIAL_ACCESS",
+      "icon": "bar-chart",
+      "riskLevel": "HIGH",
+      "requiresSpecialSettings": true,
+      "enabled": true,
+      "displayOrder": 110,
+      "description": "App usage statistics, granted in Settings > Usage access.",
+      "dataModuleId": "usage_summary",
+      "supportedCapabilities": "aggregate_app_usage_summary",
+      "dataSchema": {
+        "fields": [
+          {
+            "key": "appLabel",
+            "label": "App"
+          },
+          {
+            "key": "durationMinutes",
+            "label": "Duration (minutes)"
+          },
+          {
+            "key": "periodStart",
+            "label": "Period start"
+          }
+        ]
+      },
+      "consentRequired": true,
+      "collectionMode": "USER_SELECTED",
+      "retentionPolicy": "User-controlled; revoke sharing to stop future sync and request deletion",
+      "androidImplementation": "Requires matching Kotlin implementation and explicit in-app consent"
+    },
+    {
+      "permissionId": "notifications",
+      "name": "Notifications",
+      "category": "System",
+      "androidPermission": "android.permission.POST_NOTIFICATIONS",
+      "permissionType": "RUNTIME",
+      "icon": "bell",
+      "riskLevel": "LOW",
+      "requiresSpecialSettings": false,
+      "minSdk": 33,
+      "enabled": true,
+      "displayOrder": 120,
+      "description": "Lets the app show notifications (runtime permission on Android 13+). Notification contents from other apps are never collected."
+    },
+    {
+      "permissionId": "display_over_apps",
+      "name": "Display Over Other Apps",
+      "category": "System",
+      "androidPermission": "android.permission.SYSTEM_ALERT_WINDOW",
+      "permissionType": "SPECIAL_ACCESS",
+      "icon": "layers",
+      "riskLevel": "HIGH",
+      "requiresSpecialSettings": true,
+      "enabled": true,
+      "displayOrder": 130,
+      "description": "Draw over other apps, granted in Settings > Display over other apps."
+    },
+    {
+      "permissionId": "bluetooth",
+      "name": "Bluetooth",
+      "category": "Connectivity",
+      "androidPermission": "android.permission.BLUETOOTH_CONNECT",
+      "permissionType": "RUNTIME",
+      "icon": "bluetooth",
+      "riskLevel": "MEDIUM",
+      "requiresSpecialSettings": false,
+      "minSdk": 31,
+      "enabled": true,
+      "displayOrder": 140,
+      "description": "Connect to paired Bluetooth devices (runtime permission on Android 12+)."
+    },
+    {
+      "permissionId": "device_admin",
+      "name": "Device Admin",
+      "category": "System",
+      "androidPermission": "android.permission.BIND_DEVICE_ADMIN",
+      "permissionType": "DEVICE_ADMIN",
+      "icon": "shield",
+      "riskLevel": "CRITICAL",
+      "requiresSpecialSettings": true,
+      "enabled": true,
+      "displayOrder": 150,
+      "description": "Device administrator activation, approved by the user in a system screen. Can be deactivated by the user at any time."
+    }
   ]
 }
