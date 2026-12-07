@@ -46,3 +46,19 @@ code, .mono { font-family: var(--font-mono); font-size: 13px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+
+/* ---------- Responsive foundations / accessibility ---------- */
+html { min-width: 320px; scroll-padding-top: calc(var(--topbar-h) + 16px); }
+body { min-width: 320px; min-height: 100vh; min-height: 100dvh; }
+button, input, select, textarea { max-width: 100%; }
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+:where(button, a, input, select, textarea, [role="button"], [tabindex]):focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 3px;
+}
+@media (max-width: 640px) {
+  body { font-size: 15px; line-height: 23px; }
+  h1 { font-size: clamp(21px, 6vw, 24px); line-height: 1.2; }
+  .caption { font-size: 12px; line-height: 16px; }
+}
