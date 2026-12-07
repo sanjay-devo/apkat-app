@@ -316,3 +316,10 @@ a.list-item:hover { background: var(--c-hover); }
 .icon-picker button { width: 40px; height: 40px; border-radius: var(--r-lg); border: 1px solid var(--c-border); background: var(--c-surface); display: flex; align-items: center; justify-content: center; }
 .icon-picker button[aria-pressed="true"] { border-color: var(--c-ink); background: var(--c-soft); }
 .order-btns { display: inline-flex; gap: 2px; }
+
+
+/* ---------- Permission-wise shared data ---------- */
+.shared-record { padding: 14px; border: 1px solid var(--c-border); border-radius: var(--r-xl); background: var(--c-surface); display: flex; flex-direction: column; gap: 8px; }
+.shared-record + .shared-record { margin-top: 8px; }
+.shared-record .perm-rows { grid-template-columns: minmax(100px, 160px) minmax(0, 1fr); }
+.shared-record .perm-rows dd { overflow-wrap: anywhere; }
