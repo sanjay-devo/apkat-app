@@ -24,6 +24,7 @@ const TABS = [
   { id: 'profile', label: 'Profile' },
   { id: 'device', label: 'Device' },
   { id: 'permissions', label: 'Permissions' },
+  { id: 'shared-data', label: 'Shared Data' },
   { id: 'telemetry', label: 'Telemetry' },
   { id: 'history', label: 'History' },
 ];
@@ -104,7 +105,7 @@ export function mount(root, { params }) {
   function renderTab() {
     if (!data) return;
     body.setAttribute('aria-labelledby', `tab-${tab}`);
-    const renderers = { profile: renderProfile, device: renderDevice, permissions: renderPermissions, telemetry: renderTelemetry, history: renderHistory };
+    const renderers = { profile: renderProfile, device: renderDevice, permissions: renderPermissions, 'shared-data': renderSharedData, telemetry: renderTelemetry, history: renderHistory };
     replace(body, renderers[tab](data));
   }
 
@@ -201,6 +202,59 @@ function confirmCancel(cmd, name) {
     confirmLabel: 'Cancel request',
     onConfirm: async () => { await cancelCommand(cmd, name); toastSuccess('Request cancelled.'); },
   });
+}
+
+function renderSharedData({ user, registry }) {
+  const entries = activeRegistry(registry).filter((entry) => entry.dataModuleId);
+  if (!entries.length) return h('div', { class: 'card' }, emptyState({ icon: 'database', title: 'No data modules configured', message: 'Add dataModuleId and dataSchema to a permission registry entry. Modules appear here automatically.' }));
+  const shared = user.sharedData || {};
+  const settings = user.dataSharingSettings || {};
+  const cards = entries.map((entry) => {
+    const moduleId = entry.dataModuleId;
+    const consent = settings[moduleId] || {};
+    const payload = shared[moduleId] || {};
+    const records = Object.values(payload.records || {}).filter((record) => record && typeof record === 'object');
+    const updatedAt = payload.updatedAt || payload.syncedAt || null;
+    const schemaFields = Array.isArray(entry.dataSchema?.fields) ? entry.dataSchema.fields : [];
+    const fields = schemaFields.length ? schemaFields : records[0]
+      ? Object.keys(records[0]).filter((key) => !['id', 'label', 'name', 'updatedAt'].includes(key)).map((key) => ({ key, label: humanize(key) }))
+      : [];
+    const formatValue = (value) => {
+      if (value == null || value === '') return '—';
+      if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+      if (Array.isArray(value)) return value.map(String).join(', ');
+      if (typeof value === 'object') return Object.entries(value).map(([key, item]) => `${humanize(key)}: ${String(item)}`).join(' · ');
+      return String(value);
+    };
+    const recordNodes = records.slice(0, 100).map((record, index) => h('div', { class: 'shared-record' },
+      h('strong', { class: 'small' }, record.label || record.name || `Record ${index + 1}`),
+      h('dl', { class: 'perm-rows' }, fields.filter((field) => Object.prototype.hasOwnProperty.call(record, field.key))
+        .flatMap((field) => [h('dt', null, field.label || humanize(field.key)), h('dd', null, formatValue(record[field.key]))])),
+      record.updatedAt ? h('span', { class: 'caption' }, `Updated ${formatDateTime(record.updatedAt)}`) : null));
+    const content = records.length
+      ? h('div', { class: 'stack' }, recordNodes, records.length > 100 ? h('p', { class: 'caption' }, `Showing 100 of ${records.length} records.`) : null)
+      : emptyState({ icon: 'database', title: 'No shared records', message: consent.enabled === true ? 'Waiting for the device to sync this module.' : 'The user has not enabled sharing for this category.' });
+    return card(entry.name, h('div', { class: 'stack' },
+      h('div', { class: 'chip-row' },
+        statusBadge('device', permissionState(user, entry.permissionId).deviceStatus),
+        consent.enabled === true ? badge('Sharing enabled', 'success') : badge('Sharing off', 'neutral'),
+        consent.consentStatus ? badge(humanize(consent.consentStatus), consent.consentStatus === 'GIVEN' ? 'success' : 'neutral') : null),
+      entry.description ? h('p', { class: 'muted' }, entry.description) : null,
+      dl([
+        ['Data module', h('span', { class: 'kbd-id' }, moduleId)],
+        ['Collection mode', entry.collectionMode || 'User-approved'],
+        ['Retention policy', entry.retentionPolicy || 'Not configured'],
+        ['Last sync', updatedAt ? `${relativeTime(updatedAt, serverNow())} · ${formatDateTime(updatedAt)}` : 'Not synced'],
+        ['Consent updated', formatDateTime(consent.updatedAt)],
+        ['Records shared', records.length],
+      ]),
+      content,
+      h('p', { class: 'caption' }, 'Only records explicitly shared by the device user are displayed. Android permission status alone does not authorize data sharing.')
+    ));
+  });
+  return h('div', { class: 'stack' },
+    notice('Permission access and data-sharing consent are separate. This page displays only user-approved shared records. SMS, call-log and notification contents are not supported data modules.', { tone: 'info' }),
+    h('div', { class: 'grid grid-cards' }, cards));
 }
 
 function renderTelemetry({ user }) {
