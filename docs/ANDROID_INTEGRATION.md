@@ -236,3 +236,23 @@ Call `saveToken(FirebaseMessaging.getInstance().token.await())` after registrati
 - [ ] Command transitions follow section 8; expired commands are never approved.
 - [ ] FCM token is stored in `device/fcmToken`.
 - [ ] No message, call, contact, notification or file contents are collected.
+
+
+## 12. Permission-wise shared data modules
+
+The dashboard renders shared-data modules from the dynamic Permission Registry. The Android app must obtain independent, category-specific consent before writing any shared module. Android permission grant is not data-sharing consent.
+
+Path contract:
+- Consent: `users/{uid}/dataSharingSettings/{moduleId}`
+- Shared data: `users/{uid}/sharedData/{moduleId}/records/{recordId}`
+- Module timestamp: `users/{uid}/sharedData/{moduleId}/updatedAt`
+
+Consent record fields: `enabled` (boolean), `consentStatus` (GIVEN, DECLINED, WITHDRAWN, NOT_ASKED), `updatedAt` (server timestamp), optional `purpose` and `policyVersion`.
+
+Initial modules:
+- `location`: user-approved current location/history.
+- `selected_contacts`: only individual contacts selected through a user-facing Android picker.
+- `usage_summary`: aggregate usage summaries explicitly enabled by the user.
+- `shared_files`: metadata for user-selected files, not unrestricted filesystem contents.
+
+On consent withdrawal, immediately stop module sync and delete previously shared records. SMS bodies, call logs, notification contents, recordings and arbitrary file contents must never be uploaded. Use keyed records, not unbounded arrays.
