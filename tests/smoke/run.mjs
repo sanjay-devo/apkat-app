@@ -110,7 +110,7 @@ for (const tab of ['profile', 'device', 'telemetry', 'history']) {
 }
 check(text().includes('Camera'), 'history shows device permission change');
 await go('#/users/u1/shared-data');
-check(text().includes('Shared Data') && text().includes('Selected contacts'), 'permission-wise shared data tab renders registry modules');
+check(text().includes('Shared Data') && text().includes('Contacts'), 'permission-wise shared data tab renders registry modules');
 check(text().includes('Asha Contact') && text().includes('+91 9000000000'), 'user-approved shared contact record renders');
 await go('#/users/u2/telemetry');
 check(text().includes('No telemetry consent'), 'telemetry hidden without consent');
