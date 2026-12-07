@@ -86,3 +86,71 @@
 .auth-foot { text-align: center; font-size: 12px; line-height: 16px; color: var(--c-ink-2); }
 .auth-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .theme-fab { position: fixed; top: 12px; right: 12px; }
+
+
+/* ---------- Responsive shell: phone, tablet, laptop and wide desktop ---------- */
+.app { min-height: 100vh; min-height: 100dvh; }
+.sidebar {
+  height: 100vh;
+  height: 100dvh;
+  padding-top: max(12px, env(safe-area-inset-top));
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+.topbar {
+  min-height: var(--topbar-h);
+  padding-left: max(24px, env(safe-area-inset-left));
+  padding-right: max(24px, env(safe-area-inset-right));
+}
+.view {
+  width: min(100%, 1600px);
+  padding-left: clamp(16px, 2.2vw, 36px);
+  padding-right: clamp(16px, 2.2vw, 36px);
+  padding-bottom: max(48px, env(safe-area-inset-bottom));
+}
+@media (min-width: 1600px) {
+  :root { --sidebar-w: 280px; }
+  .view { padding-top: 36px; }
+}
+@media (min-width: 901px) and (max-width: 1180px) {
+  :root { --sidebar-w: 232px; }
+  .topbar { padding-left: 20px; padding-right: 20px; }
+  .view { padding-top: 24px; }
+}
+@media (max-width: 900px) {
+  .sidebar {
+    width: min(320px, calc(100vw - 48px)) !important;
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: 12px;
+    padding-top: max(12px, env(safe-area-inset-top));
+  }
+  .sidebar-nav { overscroll-behavior: contain; padding-bottom: 8px; }
+  .sidebar-scrim { touch-action: none; }
+  .topbar {
+    min-height: 56px;
+    height: auto;
+    padding: max(6px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left));
+  }
+  .topbar .menu-btn { width: 44px; height: 44px; }
+  .view { padding: 22px 18px max(40px, env(safe-area-inset-bottom)); }
+}
+@media (max-width: 640px) {
+  .topbar { gap: 6px; }
+  .topbar-title { font-size: 14px; line-height: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .conn-pill { font-size: 11px; white-space: nowrap; }
+  .view { padding: 18px 14px max(32px, env(safe-area-inset-bottom)); }
+  .page-header { align-items: stretch; gap: 12px; margin-bottom: 16px; }
+  .page-header-text { width: 100%; }
+  .page-header-actions { width: 100%; }
+  .page-header-actions > .btn { flex: 1 1 auto; }
+  .auth-page { min-height: 100vh; min-height: 100dvh; padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom)); }
+  .auth-form { padding: 18px; }
+}
+@media (max-width: 380px) {
+  .view { padding-left: 12px; padding-right: 12px; }
+  .topbar { padding-left: 8px; padding-right: 8px; }
+  .conn-pill { gap: 4px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .sidebar { overflow-y: auto; }
+  .auth-page { align-items: flex-start; }
+}
