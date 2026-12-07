@@ -249,6 +249,7 @@ function renderSharedData({ user, registry }) {
         ['Records shared', records.length],
       ]),
       content,
+      button('Request sharing', { variant: 'secondary', iconName: 'send', disabled: !user.hasDevice || consent.enabled === true, onClick: () => openRequestDialog({ users: [user], registry, uid: user.uid, permissionId: entry.permissionId, type: COMMAND_TYPE.REQUEST_DATA_SHARING }) }),
       h('p', { class: 'caption' }, 'Only records explicitly shared by the device user are displayed. Android permission status alone does not authorize data sharing.')
     ));
   });
