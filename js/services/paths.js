@@ -65,11 +65,13 @@ export const ACTIVE_COMMAND_STATUSES = Object.freeze([COMMAND_STATUS.PENDING, CO
 export const COMMAND_TYPE = Object.freeze({
   REQUEST_PERMISSION: 'REQUEST_PERMISSION',
   SHOW_EXPLANATION: 'SHOW_EXPLANATION',
+  REQUEST_DATA_SHARING: 'REQUEST_DATA_SHARING',
 });
 
 export const COMMAND_TYPE_LABELS = Object.freeze({
   REQUEST_PERMISSION: 'Request permission',
   SHOW_EXPLANATION: 'Show explanation',
+  REQUEST_DATA_SHARING: 'Request data sharing',
 });
 
 export const PERMISSION_TYPES = Object.freeze(['RUNTIME', 'SPECIAL_ACCESS', 'SYSTEM_SERVICE', 'DEVICE_ADMIN', 'OTHER']);
