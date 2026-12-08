@@ -274,10 +274,12 @@ function renderSharedData({ user, registry }) {
     ));
   });
   const loc = user.locationSharing || {};
+  const locationConsentGiven = loc.consentStatus === 'GIVEN';
+  const locationActive = loc.enabled === true && locationConsentGiven;
   const hasCoords = typeof loc.latitude === 'number' && typeof loc.longitude === 'number';
   const locationCard = card('Live location', h('div', { class: 'stack' },
-    h('div', { class: 'chip-row' }, badge(loc.enabled === true ? 'Sharing active' : 'Sharing stopped', loc.enabled === true ? 'success' : 'neutral'),
-      badge(loc.consentStatus === 'GIVEN' ? 'Consent given' : loc.consentStatus === 'WITHDRAWN' ? 'Consent withdrawn' : 'No consent', 'neutral')),
+    h('div', { class: 'chip-row' }, badge(locationActive ? 'Sharing active' : 'Sharing stopped', locationActive ? 'success' : 'neutral'),
+      badge(locationConsentGiven ? 'Consent given' : loc.consentStatus === 'WITHDRAWN' ? 'Consent withdrawn' : 'Location opt-in needed', 'neutral')),
     dl([
       ['Latitude', hasCoords ? loc.latitude.toFixed(6) : '—'],
       ['Longitude', hasCoords ? loc.longitude.toFixed(6) : '—'],
@@ -286,7 +288,7 @@ function renderSharedData({ user, registry }) {
       ['Consent time', loc.consentAt ? formatDateTime(loc.consentAt) : '—'],
     ]),
     hasCoords ? h('a', { class: 'btn btn-secondary', href: `https://www.google.com/maps?q=${loc.latitude},${loc.longitude}`, target: '_blank', rel: 'noopener noreferrer' }, 'Open in Google Maps') : null,
-    h('p', { class: 'caption' }, 'Location is visible only after the device user agrees. The app targets updates every 5 seconds while its foreground location service is active.')
+    h('p', { class: 'caption' }, 'Fine Location Android permission and live-location sharing consent are separate. The device user must enable Live Location Sharing in the app’s Data Sharing screen. Coordinates appear only after that opt-in and the first successful GPS upload. Updates target approximately 5 seconds while the foreground location service is active.')
   ));
   return h('div', { class: 'stack' },
     locationCard,
