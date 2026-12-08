@@ -24,7 +24,7 @@ test('relative time and numeric values use the selected locale', () => {
   const now = Date.UTC(2026, 0, 2, 3, 4);
   assert.equal(relativeTime(now - 5 * 60_000, now, 'fr-FR'), new Intl.RelativeTimeFormat('fr-FR', { numeric: 'auto' }).format(-5, 'minute'));
   assert.equal(formatBytes(1.5 * 1024 * 1024, 'de-DE'), '1,5 MB');
-  assert.equal(formatPercent(12, 'de-DE'), '12 %');
+  assert.equal(formatPercent(12, 'de-DE'), new Intl.NumberFormat('de-DE', { style: 'percent', maximumFractionDigits: 0 }).format(0.12));
 });
 
 test('CSV keeps real newlines and initials split names across locales', () => {
