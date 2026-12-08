@@ -11,15 +11,13 @@ import { formatDateTime, sdkLabel, humanize } from '../lib/format.js';
  *
  * props: { entry, state, supported, onToggleFeature(bool) }
  */
-export function permissionCard({ entry, state, pending = null, supported = true, onToggleFeature, onRequest, onExplain, onCancel }) {
+export function permissionCard({ entry, state, supported = true, onToggleFeature }) {
   const glyph = hasIcon(entry.icon) ? icon(entry.icon, { size: 20 }) : h('span', null, (entry.name[0] || '?').toUpperCase());
   const sdkRange = [entry.minSdk && `${sdkLabel(entry.minSdk)}+`, entry.maxSdk && `≤ ${sdkLabel(entry.maxSdk)}`].filter(Boolean).join(' · ');
 
   const deviceNode = !supported
     ? badge('Not on this Android version', 'outline')
     : state.reported ? statusBadge('device', state.deviceStatus) : badge('Not reported', 'neutral');
-
-  const actions = [];
 
   return h('article', { class: 'card perm-card', 'aria-label': entry.name },
     h('div', { class: 'perm-head' },
@@ -49,6 +47,5 @@ export function permissionCard({ entry, state, pending = null, supported = true,
       }),
       h('span', { class: 'caption' }, state.featureSet
         ? `Feature flag set ${formatDateTime(state.featureUpdatedAt)}. This does not grant or revoke the Android permission.`
-        : 'Feature flag not set. This does not grant or revoke the Android permission.')),
-    h('div', { class: 'perm-actions' }, actions));
+        : 'Feature flag not set. This does not grant or revoke the Android permission.')) );
 }
