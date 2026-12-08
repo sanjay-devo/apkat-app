@@ -273,7 +273,23 @@ function renderSharedData({ user, registry }) {
       h('p', { class: 'caption' }, 'Android permission access does not itself authorize data collection. Only separately user-approved, supported data modules may upload records.')
     ));
   });
+  const loc = user.locationSharing || {};
+  const hasCoords = typeof loc.latitude === 'number' && typeof loc.longitude === 'number';
+  const locationCard = card('Live location', h('div', { class: 'stack' },
+    h('div', { class: 'chip-row' }, badge(loc.enabled === true ? 'Sharing active' : 'Sharing stopped', loc.enabled === true ? 'success' : 'neutral'),
+      badge(loc.consentStatus === 'GIVEN' ? 'Consent given' : loc.consentStatus === 'WITHDRAWN' ? 'Consent withdrawn' : 'No consent', 'neutral')),
+    dl([
+      ['Latitude', hasCoords ? loc.latitude.toFixed(6) : '—'],
+      ['Longitude', hasCoords ? loc.longitude.toFixed(6) : '—'],
+      ['Accuracy', typeof loc.accuracyMeters === 'number' ? `${Math.round(loc.accuracyMeters)} m` : '—'],
+      ['Last update', loc.updatedAt ? formatDateTime(loc.updatedAt) : 'No location received'],
+      ['Consent time', loc.consentAt ? formatDateTime(loc.consentAt) : '—'],
+    ]),
+    hasCoords ? h('a', { class: 'btn btn-secondary', href: `https://www.google.com/maps?q=${loc.latitude},${loc.longitude}`, target: '_blank', rel: 'noopener noreferrer' }, 'Open in Google Maps') : null,
+    h('p', { class: 'caption' }, 'Location is visible only after the device user agrees. The app targets updates every 5 seconds while its foreground location service is active.')
+  ));
   return h('div', { class: 'stack' },
+    locationCard,
     notice('Every active permission is listed here, including permissions that share status only. Device status and in-app consent are stored separately. Private content such as message contents, call logs, recordings, full contact lists and other apps’ notification contents is not automatically uploaded.', { tone: 'info' }),
     h('div', { class: 'grid grid-cards' }, cards));
 }
