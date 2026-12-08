@@ -6,6 +6,18 @@ import { icon } from './icons.js';
  * replacements do not unexpectedly collapse a card the admin is using.
  */
 const expandedCards = new Map();
+const STORAGE_KEY = 'apkat.cardExpandedState.v1';
+function readExpandedState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    for (const [key, value] of Object.entries(saved)) expandedCards.set(key, value === true);
+  } catch { /* Storage may be unavailable; in-memory state still works. */ }
+}
+function persistExpandedState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(Object.fromEntries(expandedCards))); }
+  catch { /* Private browsing or storage quota: keep current-page state. */ }
+}
+readExpandedState();
 const cardSelector = '.card, .perm-card, .table-card';
 
 function cardTitle(card, header) {
@@ -62,6 +74,7 @@ export function enableGlobalCardCollapse(root) {
 
       const setExpanded = (expanded) => {
         expandedCards.set(key, expanded);
+        persistExpandedState();
         panel.hidden = !expanded;
         toggle.replaceChildren(icon(expanded ? 'chevron-up' : 'chevron-down', { size: 18 }));
         toggle.setAttribute('aria-expanded', String(expanded));
