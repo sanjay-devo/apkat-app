@@ -1,6 +1,6 @@
 import { PATHS } from '../services/paths.js';
 import { normalizeUsers, flattenLogs, displayName } from '../lib/model.js';
-import { formatDateTime, humanize, toCsv } from '../lib/format.js';
+import { formatDateTime, humanize, toCsv, isTs } from '../lib/format.js';
 import { h, downloadFile } from '../components/dom.js';
 import { pageHeader, button } from '../components/controls.js';
 import { createTable } from '../components/table.js';
@@ -35,7 +35,7 @@ export function mount(root) {
   const exportBtn = button('Export CSV', { variant: 'secondary', iconName: 'download', onClick: () => {
     const rows = table.getFilteredRows();
     const csv = toCsv(rows, [
-      { label: 'timestamp', value: (l) => (l.timestamp ? new Date(l.timestamp).toISOString() : '') },
+      { label: 'timestamp', value: (l) => (isTs(l.timestamp) ? new Date(l.timestamp).toISOString() : '') },
       { label: 'action', value: (l) => l.action },
       { label: 'summary', value: (l) => l.summary },
       { label: 'actorEmail', value: (l) => l.actorEmail },

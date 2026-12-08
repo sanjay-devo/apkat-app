@@ -3,11 +3,28 @@
 const dtf = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 const df = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
 
+/**
+ * Build an Intl formatter, falling back to the browser default when a locale tag or IANA
+ * timezone is invalid (Intl throws RangeError), so a bad option never breaks a whole view.
+ */
+function safeIntl(Ctor, locale, options, fallback) {
+  try {
+    return new Ctor(locale, options);
+  } catch {
+    try {
+      const { timeZone, ...rest } = options || {};
+      return new Ctor(undefined, rest);
+    } catch {
+      return fallback;
+    }
+  }
+}
+
 /** Format a UTC epoch-millisecond timestamp in the browser locale/timezone by default. */
 export function formatDateTime(ts, { locale, timeZone } = {}) {
   if (!isTs(ts)) return '—';
   const formatter = locale || timeZone
-    ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short', ...(timeZone ? { timeZone } : {}) })
+    ? safeIntl(Intl.DateTimeFormat, locale, { dateStyle: 'medium', timeStyle: 'short', ...(timeZone ? { timeZone } : {}) }, dtf)
     : dtf;
   return formatter.format(new Date(ts));
 }
@@ -15,7 +32,7 @@ export function formatDateTime(ts, { locale, timeZone } = {}) {
 export function formatDate(ts, { locale, timeZone } = {}) {
   if (!isTs(ts)) return '—';
   const formatter = locale || timeZone
-    ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium', ...(timeZone ? { timeZone } : {}) })
+    ? safeIntl(Intl.DateTimeFormat, locale, { dateStyle: 'medium', ...(timeZone ? { timeZone } : {}) }, df)
     : df;
   return formatter.format(new Date(ts));
 }
@@ -25,7 +42,7 @@ export function relativeTime(ts, now = Date.now(), locale) {
   if (!isTs(ts)) return '—';
   const diff = ts - now;
   const abs = Math.abs(diff);
-  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
+  const rtf = safeIntl(Intl.RelativeTimeFormat, locale, { numeric: 'auto' }, new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' }));
   const units = [
     ['year', 365 * 864e5], ['month', 30 * 864e5], ['week', 7 * 864e5],
     ['day', 864e5], ['hour', 36e5], ['minute', 6e4],
@@ -43,12 +60,12 @@ export function formatBytes(bytes, locale) {
   let v = bytes;
   while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
   const maximumFractionDigits = v >= 10 || i === 0 ? 0 : 1;
-  return `${new Intl.NumberFormat(locale, { maximumFractionDigits }).format(v)} ${units[i]}`;
+  return `${safeIntl(Intl.NumberFormat, locale, { maximumFractionDigits }, new Intl.NumberFormat()).format(v)} ${units[i]}`;
 }
 
 export function formatPercent(value, locale) {
   return typeof value === 'number' && Number.isFinite(value)
-    ? new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(value / 100)
+    ? safeIntl(Intl.NumberFormat, locale, { style: 'percent', maximumFractionDigits: 0 }, new Intl.NumberFormat(undefined, { style: 'percent', maximumFractionDigits: 0 })).format(value / 100)
     : '—';
 }
 
@@ -82,7 +99,9 @@ export function shortId(id, len = 8) {
 
 export function toCsv(rows, columns) {
   const esc = (v) => {
-    const s = v == null ? '' : String(v);
+    let s = v == null ? '' : String(v);
+    // Neutralise spreadsheet formula injection in text cells (numbers are left as-is).
+    if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
     return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const head = columns.map((c) => esc(c.label)).join(',');
@@ -90,6 +109,9 @@ export function toCsv(rows, columns) {
   return `${head}\n${body}`;
 }
 
-function isTs(ts) {
-  return typeof ts === 'number' && Number.isFinite(ts) && ts > 0;
+/** Largest epoch-ms a JavaScript Date can represent. */
+const MAX_DATE_MS = 8.64e15;
+
+export function isTs(ts) {
+  return typeof ts === 'number' && Number.isFinite(ts) && ts > 0 && ts <= MAX_DATE_MS;
 }
