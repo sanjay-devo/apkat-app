@@ -20,7 +20,6 @@ export function mount(root) {
   return liveRegion(host, {
     users: PATHS.users(),
     registry: PATHS.registry(),
-    commands: PATHS.commands(),
     logs: PATHS.activityLogs(),
   }, (data) => render(host, data), {
     skeleton: () => h('div', { class: 'stack' }, skeletonStats(7), h('div', { class: 'grid grid-2' },
