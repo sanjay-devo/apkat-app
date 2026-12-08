@@ -207,14 +207,17 @@ function confirmCancel(cmd, name) {
 }
 
 function renderSharedData({ user, registry }) {
-  const entries = activeRegistry(registry).filter((entry) => entry.dataModuleId);
-  if (!entries.length) return h('div', { class: 'card' }, emptyState({ icon: 'database', title: 'No data modules configured', message: 'Add dataModuleId and dataSchema to a permission registry entry. Modules appear here automatically.' }));
+  // Show every active permission, not only permissions that define an optional data module.
+  // Permission status/consent is already reported by the Android app under users/{uid}/permissions.
+  const entries = activeRegistry(registry);
+  if (!entries.length) return h('div', { class: 'card' }, emptyState({ icon: 'shield', title: 'No active permissions', message: 'Enable permissions in Permission Management to see their device-reported status here.' }));
   const shared = user.sharedData || {};
   const settings = user.dataSharingSettings || {};
   const cards = entries.map((entry) => {
-    const moduleId = entry.dataModuleId;
-    const consent = settings[moduleId] || {};
-    const payload = shared[moduleId] || {};
+    const state = permissionState(user, entry.permissionId);
+    const moduleId = entry.dataModuleId || '';
+    const consent = moduleId ? (settings[moduleId] || {}) : {};
+    const payload = moduleId ? (shared[moduleId] || {}) : {};
     const records = Object.values(payload.records || {}).filter((record) => record && typeof record === 'object');
     const updatedAt = payload.updatedAt || payload.syncedAt || null;
     const schemaFields = Array.isArray(entry.dataSchema?.fields) ? entry.dataSchema.fields : [];
@@ -235,28 +238,49 @@ function renderSharedData({ user, registry }) {
       record.updatedAt ? h('span', { class: 'caption' }, `Updated ${formatDateTime(record.updatedAt)}`) : null));
     const content = records.length
       ? h('div', { class: 'stack' }, recordNodes, records.length > 100 ? h('p', { class: 'caption' }, `Showing 100 of ${records.length} records.`) : null)
-      : emptyState({ icon: 'database', title: 'No shared records', message: consent.enabled === true ? 'Waiting for the device to sync this module.' : 'The user has not enabled sharing for this category.' });
+      : emptyState({
+        icon: moduleId ? 'database' : 'shield-check',
+        title: moduleId ? 'No shared records' : 'Permission status only',
+        message: moduleId
+          ? (consent.enabled === true ? 'Waiting for the device to sync this user-approved module.' : 'No user-approved records are currently shared for this module.')
+          : 'The device reports access status and consent for this permission. No private content is collected.',
+      });
+    const details = [
+      ['Permission ID', h('span', { class: 'kbd-id' }, entry.permissionId)],
+      ['Android permission', entry.androidPermission || 'Not specified'],
+      ['Permission type', humanize(entry.permissionType)],
+      ['Device status updated', state.updatedAt ? `${relativeTime(state.updatedAt, serverNow())} · ${formatDateTime(state.updatedAt)}` : 'Not reported yet'],
+      ['In-app consent', humanize(state.consent)],
+      ['Status reporting', state.reported ? 'Received from device' : 'Awaiting device report'],
+    ];
+    if (moduleId) details.push(
+      ['Data module', h('span', { class: 'kbd-id' }, moduleId)],
+      ['Sharing', consent.enabled === true ? badge('Enabled', 'success') : badge('Off', 'neutral')],
+      ['Consent updated', formatDateTime(consent.updatedAt)],
+      ['Last data sync', updatedAt ? `${relativeTime(updatedAt, serverNow())} · ${formatDateTime(updatedAt)}` : 'Not synced'],
+      ['Records shared', records.length],
+      ['Collection mode', entry.collectionMode || 'User-approved'],
+      ['Retention policy', entry.retentionPolicy || 'Not configured'],
+    );
     return card(entry.name, h('div', { class: 'stack' },
       h('div', { class: 'chip-row' },
-        statusBadge('device', permissionState(user, entry.permissionId).deviceStatus),
-        consent.enabled === true ? badge('Sharing enabled', 'success') : badge('Sharing off', 'neutral'),
-        consent.consentStatus ? badge(humanize(consent.consentStatus), consent.consentStatus === 'GIVEN' ? 'success' : 'neutral') : null),
+        statusBadge('device', state.deviceStatus),
+        badge(humanize(state.consent), state.consent === 'GIVEN' ? 'success' : 'neutral'),
+        moduleId ? (consent.enabled === true ? badge('Sharing enabled', 'success') : badge('Sharing off', 'neutral')) : badge('Status only', 'neutral')),
       entry.description ? h('p', { class: 'muted' }, entry.description) : null,
-      dl([
-        ['Data module', h('span', { class: 'kbd-id' }, moduleId)],
-        ['Collection mode', entry.collectionMode || 'User-approved'],
-        ['Retention policy', entry.retentionPolicy || 'Not configured'],
-        ['Last sync', updatedAt ? `${relativeTime(updatedAt, serverNow())} · ${formatDateTime(updatedAt)}` : 'Not synced'],
-        ['Consent updated', formatDateTime(consent.updatedAt)],
-        ['Records shared', records.length],
-      ]),
+      dl(details),
       content,
-      button('Request sharing', { variant: 'secondary', iconName: 'send', disabled: !user.hasDevice || consent.enabled === true, onClick: () => openRequestDialog({ users: [user], registry, uid: user.uid, permissionId: entry.permissionId, type: COMMAND_TYPE.REQUEST_DATA_SHARING }) }),
-      h('p', { class: 'caption' }, 'Only records explicitly shared by the device user are displayed. Android permission status alone does not authorize data sharing.')
+      moduleId ? button('Request sharing', {
+        variant: 'secondary',
+        iconName: 'send',
+        disabled: !user.hasDevice || consent.enabled === true,
+        onClick: () => openRequestDialog({ users: [user], registry, uid: user.uid, permissionId: entry.permissionId, type: COMMAND_TYPE.REQUEST_DATA_SHARING }),
+      }) : null,
+      h('p', { class: 'caption' }, 'Android permission access does not itself authorize data collection. Only separately user-approved, supported data modules may upload records.')
     ));
   });
   return h('div', { class: 'stack' },
-    notice('Permission access and data-sharing consent are separate. This page displays only user-approved shared records. SMS, call-log and notification contents are not supported data modules.', { tone: 'info' }),
+    notice('Every active permission is listed here, including permissions that share status only. Device status and in-app consent are stored separately. Private content such as message contents, call logs, recordings, full contact lists and other apps’ notification contents is not automatically uploaded.', { tone: 'info' }),
     h('div', { class: 'grid grid-cards' }, cards));
 }
 
