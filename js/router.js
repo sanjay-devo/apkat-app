@@ -12,7 +12,6 @@ export const ROUTES = Object.freeze([
   { pattern: /^\/users\/([^/]+)(?:\/([a-z-]+))?$/, view: 'userProfile', nav: 'users', title: 'User profile', params: ['uid', 'tab'] },
   { pattern: /^\/permissions$/, view: 'permissions', nav: 'permissions', title: 'Permission Management' },
   { pattern: /^\/monitoring$/, view: 'monitoring', nav: 'monitoring', title: 'Device Monitoring' },
-  { pattern: /^\/requests$/, view: 'requests', nav: 'requests', title: 'Permission Requests' },
   { pattern: /^\/logs$/, view: 'logs', nav: 'logs', title: 'Activity Logs' },
   { pattern: /^\/settings$/, view: 'settings', nav: 'settings', title: 'Admin Settings' },
 ]);
