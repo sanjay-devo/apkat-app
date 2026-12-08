@@ -416,3 +416,8 @@ a.list-item:hover { background: var(--c-hover); }
 @media (max-width: 640px) {
   .card-collapse-toggle { min-height: 36px; padding: 0 10px; }
 }
+
+
+/* Preserve each card type's original layout while grouping its collapsible body. */
+.card-collapse-content { display: contents; }
+.card-collapse-content[hidden] { display: none !important; }
