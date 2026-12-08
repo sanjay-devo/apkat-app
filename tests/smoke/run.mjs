@@ -33,6 +33,9 @@ store.data = { deviceManagement: {
       appUsage: { enabled: true, consentStatus: 'GIVEN', consentAt: now - 4000, usageAccessGranted: true, updatedAt: now,
         today: { date: '2026-12-08', windowStart: now - 864e5, windowEnd: now, totalForegroundMs: 60000, appCount: 1,
           apps: { com_example_app: { packageName: 'com.example.app', appName: 'Example App', foregroundMs: 60000, lastUsedAt: now - 500 } } } },
+      contacts: { enabled: true, consentStatus: 'GIVEN', consentAt: now - 3000, consentVersion: 'contacts-2026-12',
+        purpose: 'automation', contactsGranted: true, count: 1, updatedAt: now,
+        list: { c_1: { name: 'Asha Contact', phones: ['+91 9876543210'], emails: ['asha.contact@example.com'] } } },
       telemetry: { battery: { level: 12, charging: false }, storage: { totalBytes: 128e9, freeBytes: 20e9 }, network: { type: 'WIFI', connected: true }, updatedAt: now },
       history: { h1: { type: 'PERMISSION_CHANGE', permissionId: 'camera', from: 'NOT_REQUESTED', to: 'GRANTED', at: now - 1000 } } },
     u2: { profile: { name: 'Ben', createdAt: now - 2 * 864e5 }, device: { deviceId: 'dev-2', model: 'A52', sdkInt: 30 }, presence: { online: false, lastActive: now - 3 * 864e5 } },
@@ -98,6 +101,8 @@ check(text().includes('Chitra') && text().includes('Anonymous') && text().includ
 await go('#/users/u1/shared-data');
 check(text().includes('Live location') && text().includes('App usage'), 'shared data renders location and app usage cards');
 check(text().includes('Example App') && text().includes('1m'), 'app usage card renders app name and foreground duration');
+check(text().includes('Contacts') && text().includes('Asha Contact'), 'contacts card renders shared contact name');
+check(text().includes('+91 9876543210') && text().includes('asha.contact@example.com'), 'contacts card renders phone and email fields');
 
 await go('#/users/u1/permissions');
 check(text().includes('Health Connect Steps'), 'new registry entry auto-renders on user permissions');
