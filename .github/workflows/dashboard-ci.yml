@@ -21,7 +21,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: ''
 
       - name: Set up JDK for Firebase Database Emulator
         uses: actions/setup-java@v4
