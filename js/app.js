@@ -1,11 +1,10 @@
 import { requireAdmin, signOut } from './services/auth.js';
 import { listen, stopAllListeners } from './services/listeners.js';
-import { startConnectionMonitor, serverNow } from './services/connection.js';
+import { startConnectionMonitor } from './services/connection.js';
 import { syncSettings } from './services/settings.js';
 import { logActivity } from './services/logs.js';
 import { toggleTheme, onThemeChange, resolvedTheme } from './services/theme.js';
 import { PATHS, LOG_ACTIONS } from './services/paths.js';
-import { flattenCommands, isCommandActive } from './lib/model.js';
 import { h, replace } from './components/dom.js';
 import { icon } from './components/icons.js';
 import { createSidebar } from './components/sidebar.js';
@@ -66,12 +65,6 @@ async function boot() {
       signOut().finally(() => window.location.replace('index.html?reason=disabled'));
     }
   });
-
-  // Pending-request badge in the sidebar (shares the commands listener with views).
-  listen(PATHS.commands(), (raw) => {
-    const now = serverNow();
-    sidebar.setCount('pendingRequests', flattenCommands(raw).filter((c) => isCommandActive(c, now)).length);
-  }, () => sidebar.setCount('pendingRequests', 0));
 
   startRouter({
     outlet,
