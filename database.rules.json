@@ -260,6 +260,40 @@
                 ".validate": false
               }
             }
+          },
+          "locationSharing": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "!newData.exists() || newData.hasChildren(['enabled','consentStatus'])",
+            "enabled": {
+              ".validate": "newData.isBoolean()"
+            },
+            "consentStatus": {
+              ".validate": "newData.isString() && newData.val().matches(/^(GIVEN|WITHDRAWN)$/)"
+            },
+            "consentAt": {
+              ".validate": "newData.isNumber() && newData.val() <= now"
+            },
+            "consentVersion": {
+              ".validate": "newData.isString() && newData.val().length <= 32"
+            },
+            "latitude": {
+              ".validate": "newData.isNumber() && newData.val() >= -90 && newData.val() <= 90"
+            },
+            "longitude": {
+              ".validate": "newData.isNumber() && newData.val() >= -180 && newData.val() <= 180"
+            },
+            "accuracyMeters": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+            },
+            "updatedAt": {
+              ".validate": "newData.isNumber() && newData.val() <= now"
+            },
+            "provider": {
+              ".validate": "newData.isString() && newData.val() === 'fused'"
+            },
+            "$other": {
+              ".validate": false
+            }
           }
         }
       },
