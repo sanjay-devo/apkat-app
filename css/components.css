@@ -390,3 +390,29 @@ a.list-item:hover { background: var(--c-hover); }
 @media (prefers-reduced-motion: reduce) {
   .sidebar, .btn, .icon-btn, .tab, .modal, .toast { transition: none !important; animation: none !important; }
 }
+
+
+/* ---------- Global collapsible dashboard cards ---------- */
+.card-collapse-toggle {
+  flex: none;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-full);
+  background: var(--c-soft);
+  color: var(--c-ink-2);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 600;
+}
+.card-collapse-toggle:hover { background: var(--c-hover); color: var(--c-ink); }
+.card-header .card-collapse-toggle { margin-left: auto; }
+.perm-head { align-items: center; }
+.perm-head .card-collapse-toggle { margin-left: auto; }
+.card.is-card-collapsed > .card-header,
+.card.is-card-collapsed > .perm-head,
+.card.is-card-collapsed > .table-toolbar { border-bottom-color: transparent; }
+.card [hidden] { display: none !important; }
+@media (max-width: 640px) {
+  .card-collapse-toggle { min-height: 36px; padding: 0 10px; }
+}
