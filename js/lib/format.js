@@ -3,19 +3,29 @@
 const dtf = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 const df = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
 
-export function formatDateTime(ts) {
-  return isTs(ts) ? dtf.format(new Date(ts)) : '—';
+/** Format a UTC epoch-millisecond timestamp in the browser locale/timezone by default. */
+export function formatDateTime(ts, { locale, timeZone } = {}) {
+  if (!isTs(ts)) return '—';
+  const formatter = locale || timeZone
+    ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short', ...(timeZone ? { timeZone } : {}) })
+    : dtf;
+  return formatter.format(new Date(ts));
 }
 
-export function formatDate(ts) {
-  return isTs(ts) ? df.format(new Date(ts)) : '—';
+export function formatDate(ts, { locale, timeZone } = {}) {
+  if (!isTs(ts)) return '—';
+  const formatter = locale || timeZone
+    ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium', ...(timeZone ? { timeZone } : {}) })
+    : df;
+  return formatter.format(new Date(ts));
 }
 
-export function relativeTime(ts, now = Date.now()) {
+/** Relative time uses the requested locale or the browser's current locale. */
+export function relativeTime(ts, now = Date.now(), locale) {
   if (!isTs(ts)) return '—';
   const diff = ts - now;
   const abs = Math.abs(diff);
-  const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
+  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
   const units = [
     ['year', 365 * 864e5], ['month', 30 * 864e5], ['week', 7 * 864e5],
     ['day', 864e5], ['hour', 36e5], ['minute', 6e4],
@@ -23,20 +33,23 @@ export function relativeTime(ts, now = Date.now()) {
   for (const [unit, ms] of units) {
     if (abs >= ms) return rtf.format(Math.round(diff / ms), unit);
   }
-  return abs < 45e3 ? 'just now' : rtf.format(Math.round(diff / 1e3), 'second');
+  return abs < 45e3 ? rtf.format(0, 'second') : rtf.format(Math.round(diff / 1e3), 'second');
 }
 
-export function formatBytes(bytes) {
+export function formatBytes(bytes, locale) {
   if (typeof bytes !== 'number' || !Number.isFinite(bytes) || bytes < 0) return '—';
   const units = ['B', 'KB', 'MB', 'GB', 'TB'];
   let i = 0;
   let v = bytes;
   while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
-  return `${v >= 10 || i === 0 ? Math.round(v) : v.toFixed(1)} ${units[i]}`;
+  const maximumFractionDigits = v >= 10 || i === 0 ? 0 : 1;
+  return `${new Intl.NumberFormat(locale, { maximumFractionDigits }).format(v)} ${units[i]}`;
 }
 
-export function formatPercent(value) {
-  return typeof value === 'number' && Number.isFinite(value) ? `${Math.round(value)}%` : '—';
+export function formatPercent(value, locale) {
+  return typeof value === 'number' && Number.isFinite(value)
+    ? new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(value / 100)
+    : '—';
 }
 
 /** 'USER_APPROVED' -> 'User approved' */
@@ -57,7 +70,7 @@ export function sdkLabel(sdk) {
 }
 
 export function initials(name, fallback = '?') {
-  const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+  const parts = String(name || '').trim().split(/\\s+/).filter(Boolean);
   if (!parts.length) return fallback;
   return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
 }
@@ -70,11 +83,11 @@ export function shortId(id, len = 8) {
 export function toCsv(rows, columns) {
   const esc = (v) => {
     const s = v == null ? '' : String(v);
-    return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    return /[",\\n\\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const head = columns.map((c) => esc(c.label)).join(',');
-  const body = rows.map((r) => columns.map((c) => esc(c.value(r))).join(',')).join('\n');
-  return `${head}\n${body}`;
+  const body = rows.map((r) => columns.map((c) => esc(c.value(r))).join(',')).join('\\n');
+  return `${head}\\n${body}`;
 }
 
 function isTs(ts) {
