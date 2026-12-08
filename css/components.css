@@ -421,3 +421,18 @@ a.list-item:hover { background: var(--c-hover); }
 /* Preserve each card type's original layout while grouping its collapsible body. */
 .card-collapse-content { display: contents; }
 .card-collapse-content[hidden] { display: none !important; }
+
+
+/* ---------- Persistent card disclosure controls ---------- */
+.card-collapse-toggle {
+  margin-left: auto;
+  flex: none;
+  border: 1px solid var(--c-border);
+  background: var(--c-surface);
+  color: var(--c-ink-2);
+}
+.card-collapse-toggle:hover { color: var(--c-ink); border-color: var(--c-border-strong); }
+.card-collapse-toggle:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+.card-collapse-content[hidden] { display: none !important; }
+.card-collapse-content { min-width: 0; }
+.perm-head .card-collapse-toggle { margin-left: auto; }
