@@ -252,6 +252,44 @@ function renderSharedData({ user, registry }) {
       h('p', { class: 'caption' }, 'Android permission access does not itself authorize data collection. Only separately user-approved, supported data modules may upload records.')
     ));
   });
+  const usage = user.appUsage || {};
+  const usageToday = usage.today || {};
+  const usageApps = Object.values(usageToday.apps || {})
+    .filter((app) => app && typeof app === 'object')
+    .sort((a, b) => (b.foregroundMs || 0) - (a.foregroundMs || 0));
+  const usageGiven = usage.consentStatus === 'GIVEN';
+  const usageActive = usage.enabled === true && usageGiven;
+  const durationLabel = (ms) => {
+    if (typeof ms !== 'number' || ms < 0) return '—';
+    const minutes = Math.floor(ms / 60000);
+    const hours = Math.floor(minutes / 60);
+    const remain = minutes % 60;
+    return hours ? `${hours}h ${remain}m` : `${remain}m`;
+  };
+  const usageRows = usageApps.slice(0, 100).map((app) => h('div', { class: 'shared-record' },
+    h('div', { class: 'row', style: { justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' } },
+      h('div', { class: 'stack-sm', style: { gap: '2px', minWidth: '0' } },
+        h('strong', { class: 'small' }, app.appName || app.packageName || 'Unknown app'),
+        h('span', { class: 'caption' }, app.packageName || '')),
+      h('strong', { class: 'small nowrap' }, durationLabel(app.foregroundMs))),
+    h('span', { class: 'caption' }, `Last used: ${app.lastUsedAt ? formatDateTime(app.lastUsedAt) : '—'}`)));
+  const appUsageCard = card('App usage', h('div', { class: 'stack' },
+    h('div', { class: 'chip-row' },
+      badge(usageActive ? 'Sharing active' : 'Sharing stopped', usageActive ? 'success' : 'neutral'),
+      badge(usage.consentStatus === 'WITHDRAWN' ? 'Consent withdrawn' : usageGiven ? (usage.usageAccessGranted === false ? 'Usage access off' : 'Consent given') : 'Opt-in needed', 'neutral')),
+    dl([
+      ['Today', usageToday.date || 'No usage snapshot'],
+      ['Total foreground time', durationLabel(usageToday.totalForegroundMs)],
+      ['Apps used', typeof usageToday.appCount === 'number' ? usageToday.appCount : usageApps.length],
+      ['Usage access', usage.usageAccessGranted === true ? 'Allowed' : usage.usageAccessGranted === false ? 'Not allowed' : 'Not reported'],
+      ['Last sync', usage.updatedAt ? `${relativeTime(usage.updatedAt, serverNow())} · ${formatDateTime(usage.updatedAt)}` : 'No usage data received'],
+      ['Consent time', usage.consentAt ? formatDateTime(usage.consentAt) : '—'],
+    ]),
+    usageRows.length
+      ? h('div', { class: 'stack' }, h('h3', { class: 'small' }, 'Apps used today'), ...usageRows)
+      : emptyState({ icon: 'chart-no-axes-column', title: 'No app usage received', message: usageActive ? 'Waiting for the first usage snapshot. Check that Usage access is enabled for Apkat on the device.' : 'The user has not enabled app-usage sharing, or has withdrawn consent.' }),
+    h('p', { class: 'caption' }, 'Shows app names, package names, foreground time and last-used time from today’s device usage snapshot. The device user must enable Usage access and explicitly tap Send. Updates are scheduled about every 15 minutes and when the app returns to the foreground. Withdrawing consent stops updates and clears the uploaded usage snapshots.')
+  ));
   const loc = user.locationSharing || {};
   const locationConsentGiven = loc.consentStatus === 'GIVEN';
   const locationExpiry = typeof loc.expiresAt === 'number' ? loc.expiresAt : 0;
