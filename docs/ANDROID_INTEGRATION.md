@@ -9,6 +9,12 @@ This is the exact contract the future Android app must follow so that it works w
 > 4. Report what Android actually says (`ContextCompat.checkSelfPermission`, `Settings.canDrawOverlays`, `Environment.isExternalStorageManager`, …). Never report a status the OS did not give.
 > 5. Never upload SMS contents, call logs or recordings, contact lists, notification contents, or files. The schema has no place for them, and the rules reject unknown fields.
 
+> **Slow/offline writes (Android 1.0.4):** the client enables Realtime Database disk persistence before
+> creating references. Writes queued while offline are replayed after reconnect, even after process
+> restart. A client-side acknowledgement timeout does not mean the server rejected the write.
+> After a timeout, the app must reconcile by observing or reading the target state before offering
+> a retry; never blindly repeat a non-idempotent history append.
+
 ## 0. Dependencies
 
 ```kotlin
