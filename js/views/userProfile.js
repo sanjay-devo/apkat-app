@@ -275,20 +275,23 @@ function renderSharedData({ user, registry }) {
   });
   const loc = user.locationSharing || {};
   const locationConsentGiven = loc.consentStatus === 'GIVEN';
-  const locationActive = loc.enabled === true && locationConsentGiven;
-  const hasCoords = typeof loc.latitude === 'number' && typeof loc.longitude === 'number';
+  const locationExpiry = typeof loc.expiresAt === 'number' ? loc.expiresAt : 0;
+  const locationExpired = locationConsentGiven && (!locationExpiry || locationExpiry <= serverNow());
+  const locationActive = loc.enabled === true && locationConsentGiven && !locationExpired;
+  const hasCoords = locationActive && typeof loc.latitude === 'number' && typeof loc.longitude === 'number';
   const locationCard = card('Live location', h('div', { class: 'stack' },
     h('div', { class: 'chip-row' }, badge(locationActive ? 'Sharing active' : 'Sharing stopped', locationActive ? 'success' : 'neutral'),
-      badge(locationConsentGiven ? 'Consent given' : loc.consentStatus === 'WITHDRAWN' ? 'Consent withdrawn' : 'Location opt-in needed', 'neutral')),
+      badge(locationExpired ? 'Consent expired' : locationConsentGiven ? 'Consent given' : loc.consentStatus === 'WITHDRAWN' ? 'Consent withdrawn' : 'Location opt-in needed', 'neutral')),
     dl([
       ['Latitude', hasCoords ? loc.latitude.toFixed(6) : '—'],
       ['Longitude', hasCoords ? loc.longitude.toFixed(6) : '—'],
       ['Accuracy', typeof loc.accuracyMeters === 'number' ? `${Math.round(loc.accuracyMeters)} m` : '—'],
       ['Last update', loc.updatedAt ? formatDateTime(loc.updatedAt) : 'No location received'],
       ['Consent time', loc.consentAt ? formatDateTime(loc.consentAt) : '—'],
+      ['Consent expires', locationExpiry ? formatDateTime(locationExpiry) : '—'],
     ]),
     hasCoords ? h('a', { class: 'btn btn-secondary', href: `https://www.google.com/maps?q=${loc.latitude},${loc.longitude}`, target: '_blank', rel: 'noopener noreferrer' }, 'Open in Google Maps') : null,
-    h('p', { class: 'caption' }, 'Android Fine Location access and live-location sharing are separate. The device user must explicitly agree to a Live Location data-sharing request or enable Live Location Sharing in the app’s Data Sharing screen. Coordinates appear after that consent and the first successful GPS upload. Updates target approximately 5 seconds while the foreground location service is active.')
+    h('p', { class: 'caption' }, 'Android Fine Location access and live-location sharing are separate. The device user must explicitly agree in the app’s Data Sharing screen. Consent expires after 72 hours; expired consent is not treated as active and coordinates are hidden. Updates target approximately 5 seconds while the foreground location service is active.')
   ));
   return h('div', { class: 'stack' },
     locationCard,
