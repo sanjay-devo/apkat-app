@@ -371,7 +371,7 @@ function renderTelemetry({ user }) {
   if (!hasAny) return h('div', { class: 'card' }, emptyState({ icon: 'activity', title: 'Waiting for the first report', message: 'Consent is given. Telemetry will appear after the app sends its first report.' }));
   const meter = (pct, tone) => h('div', { class: 'bar' }, h('span', { class: tone, style: { width: `${Math.max(0, Math.min(100, pct || 0))}%` } }));
   return h('div', { class: 'stack' },
-    h('p', { class: 'caption' }, `Last report ${relativeTime(t.updatedAt, serverNow())} · ${formatDateTime(t.updatedAt)}. Only battery, storage and network type are collected.`),
+    h('p', { class: 'caption' }, `Last report ${relativeTime(t.updatedAt, serverNow())} · ${formatDateTime(t.updatedAt)}. The device sends one combined snapshot per second while live sharing is active. Only battery, storage and network type are collected.`),
     h('div', { class: 'grid grid-cards' },
       card('Battery', h('div', { class: 'meter' },
         h('span', { class: 'stat-value' }, formatPercent(battery.level)),
