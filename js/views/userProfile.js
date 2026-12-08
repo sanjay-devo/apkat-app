@@ -288,7 +288,7 @@ function renderSharedData({ user, registry }) {
       ['Consent time', loc.consentAt ? formatDateTime(loc.consentAt) : '—'],
     ]),
     hasCoords ? h('a', { class: 'btn btn-secondary', href: `https://www.google.com/maps?q=${loc.latitude},${loc.longitude}`, target: '_blank', rel: 'noopener noreferrer' }, 'Open in Google Maps') : null,
-    h('p', { class: 'caption' }, 'Fine Location Android permission and live-location sharing consent are separate. The device user must enable Live Location Sharing in the app’s Data Sharing screen. Coordinates appear only after that opt-in and the first successful GPS upload. Updates target approximately 5 seconds while the foreground location service is active.')
+    h('p', { class: 'caption' }, 'Android Fine Location access and live-location sharing are separate. The device user must explicitly agree to a Live Location data-sharing request or enable Live Location Sharing in the app’s Data Sharing screen. Coordinates appear after that consent and the first successful GPS upload. Updates target approximately 5 seconds while the foreground location service is active.')
   ));
   return h('div', { class: 'stack' },
     locationCard,
