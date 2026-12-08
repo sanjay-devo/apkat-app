@@ -39,33 +39,7 @@
       "requiresSpecialSettings": false,
       "enabled": true,
       "displayOrder": 30,
-      "description": "Precise location while the app is in use.",
-      "dataModuleId": "location",
-      "supportedCapabilities": "current_location,user_approved_location_history",
-      "dataSchema": {
-        "fields": [
-          {
-            "key": "latitude",
-            "label": "Latitude"
-          },
-          {
-            "key": "longitude",
-            "label": "Longitude"
-          },
-          {
-            "key": "accuracyMeters",
-            "label": "Accuracy (m)"
-          },
-          {
-            "key": "capturedAt",
-            "label": "Captured at"
-          }
-        ]
-      },
-      "consentRequired": true,
-      "collectionMode": "USER_SELECTED",
-      "retentionPolicy": "User-controlled; revoke sharing to stop future sync and request deletion",
-      "androidImplementation": "Requires matching Kotlin implementation and explicit in-app consent"
+      "description": "Precise location while the app is in use."
     },
     {
       "permissionId": "background_location",
@@ -79,33 +53,7 @@
       "minSdk": 29,
       "enabled": true,
       "displayOrder": 40,
-      "description": "Location while the app is not in use. Android 11+ requires the user to choose 'Allow all the time' in Settings, after Fine Location is granted.",
-      "dataModuleId": "location",
-      "supportedCapabilities": "current_location,user_approved_location_history",
-      "dataSchema": {
-        "fields": [
-          {
-            "key": "latitude",
-            "label": "Latitude"
-          },
-          {
-            "key": "longitude",
-            "label": "Longitude"
-          },
-          {
-            "key": "accuracyMeters",
-            "label": "Accuracy (m)"
-          },
-          {
-            "key": "capturedAt",
-            "label": "Captured at"
-          }
-        ]
-      },
-      "consentRequired": true,
-      "collectionMode": "USER_SELECTED",
-      "retentionPolicy": "User-controlled; revoke sharing to stop future sync and request deletion",
-      "androidImplementation": "Requires matching Kotlin implementation and explicit in-app consent"
+      "description": "Location while the app is not in use. Android 11+ requires the user to choose 'Allow all the time' in Settings, after Fine Location is granted."
     },
     {
       "permissionId": "contacts",
@@ -118,29 +66,7 @@
       "requiresSpecialSettings": false,
       "enabled": true,
       "displayOrder": 50,
-      "description": "Access to the device contacts for an on-device feature. Contact lists are never uploaded to this dashboard.",
-      "dataModuleId": "selected_contacts",
-      "supportedCapabilities": "user_selected_contacts",
-      "dataSchema": {
-        "fields": [
-          {
-            "key": "displayName",
-            "label": "Name"
-          },
-          {
-            "key": "phoneNumber",
-            "label": "Phone number"
-          },
-          {
-            "key": "email",
-            "label": "Email"
-          }
-        ]
-      },
-      "consentRequired": true,
-      "collectionMode": "USER_SELECTED",
-      "retentionPolicy": "User-controlled; revoke sharing to stop future sync and request deletion",
-      "androidImplementation": "Requires matching Kotlin implementation and explicit in-app consent"
+      "description": "Access to contacts for an on-device feature. Contact lists and contact details are not uploaded."
     },
     {
       "permissionId": "phone",
@@ -193,33 +119,7 @@
       "minSdk": 30,
       "enabled": true,
       "displayOrder": 90,
-      "description": "Broad file access granted in Settings > Special app access. Restricted by Google Play policy.",
-      "dataModuleId": "shared_files",
-      "supportedCapabilities": "user_selected_file_metadata",
-      "dataSchema": {
-        "fields": [
-          {
-            "key": "fileName",
-            "label": "File name"
-          },
-          {
-            "key": "mimeType",
-            "label": "Type"
-          },
-          {
-            "key": "sizeBytes",
-            "label": "Size (bytes)"
-          },
-          {
-            "key": "sharedAt",
-            "label": "Shared at"
-          }
-        ]
-      },
-      "consentRequired": true,
-      "collectionMode": "USER_SELECTED",
-      "retentionPolicy": "User-controlled; revoke sharing to stop future sync and request deletion",
-      "androidImplementation": "Requires matching Kotlin implementation and explicit in-app consent"
+      "description": "Broad file access granted in Settings. Files and file metadata are not uploaded automatically."
     },
     {
       "permissionId": "accessibility",
@@ -245,29 +145,7 @@
       "requiresSpecialSettings": true,
       "enabled": true,
       "displayOrder": 110,
-      "description": "App usage statistics, granted in Settings > Usage access.",
-      "dataModuleId": "usage_summary",
-      "supportedCapabilities": "aggregate_app_usage_summary",
-      "dataSchema": {
-        "fields": [
-          {
-            "key": "appLabel",
-            "label": "App"
-          },
-          {
-            "key": "durationMinutes",
-            "label": "Duration (minutes)"
-          },
-          {
-            "key": "periodStart",
-            "label": "Period start"
-          }
-        ]
-      },
-      "consentRequired": true,
-      "collectionMode": "USER_SELECTED",
-      "retentionPolicy": "User-controlled; revoke sharing to stop future sync and request deletion",
-      "androidImplementation": "Requires matching Kotlin implementation and explicit in-app consent"
+      "description": "App usage access for supported on-device features. Usage history is not uploaded."
     },
     {
       "permissionId": "notifications",
