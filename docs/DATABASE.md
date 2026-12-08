@@ -214,16 +214,28 @@ Cleanup runs when an admin starts it. To run it on a schedule, add a scheduled C
 The dashboard listens to `users`, `commands` and `activityLogs` as whole nodes, through one shared listener per path. That is right for a private fleet of up to a few thousand devices. For larger fleets, move counters into Cloud Function–maintained aggregates and page logs with `orderByChild('timestamp').limitToLast(n)`.
 
 
-## Permission-wise shared data modules (additive schema extension)
+## Permission-wise reporting and optional data sharing
 
-Permission registry entries may optionally define `dataModuleId`, `supportedCapabilities`, `dataSchema`, `consentRequired`, `collectionMode`, `retentionPolicy`, and `androidImplementation`. The user profile's **Shared Data** tab renders modules dynamically from active registry entries with a dataModuleId.
+Every active permission-registry entry is checked by the Android app and reported under
+`users/{uid}/permissions/{permissionId}`. The device reports the OS-derived `deviceStatus`,
+the separately recorded in-app `consent`, `updatedAt`, and `reportedBy=device`.
+The dashboard's **Permissions** and **Shared Data** tabs both list every active permission;
+the latter also shows any separately shared records already present in a configured module.
 
-Data-sharing consent is separate from Android permission status. The device must first write `dataSharingSettings/{moduleId}` with `enabled=true` and `consentStatus=GIVEN`. Only then can it write `sharedData/{moduleId}`. On withdrawal, stop future writes and delete the module's previously shared data; the owner may delete `sharedData/{moduleId}` at any time, even after withdrawal.
+Permission access is not data-sharing consent. A permission being `GRANTED` never authorizes
+uploading its protected content. The current Android implementation uploads only the documented
+account/device fields and consent-gated battery, storage, and network telemetry. It does not
+automatically upload location history, contacts, file metadata, app-usage history, camera images,
+microphone recordings, SMS, call logs, or notification contents.
 
-Initial modules:
-- `location`: user-approved current location and authorized history.
-- `selected_contacts`: only contacts individually selected by the user.
-- `usage_summary`: aggregate usage summaries the user opted to share.
-- `shared_files`: metadata for files selected through Android's document picker.
+The `dataSharingSettings/{moduleId}` and `sharedData/{moduleId}` rules remain an extensible
+schema for future modules, not proof that a module is implemented in the APK. Do not configure
+a registry `dataModuleId` or expose a sharing request for a capability until the Android app
+has a matching user-facing opt-in, a supported collector, explicit field-level schema,
+withdrawal/deletion handling, and tests. The default permission seed therefore remains
+status-only for all permissions. Battery/storage/network telemetry continues to use the existing
+`consent/telemetry` and `telemetry` paths.
 
-SMS, call-log and notification contents are not supported data modules. Camera and microphone remain permission/capability status only. New modules require a matching APK implementation; adding registry metadata alone does not create Android functionality.
+SMS, call-log and notification contents remain unsupported. Camera and microphone remain
+permission-status-only. A future data module must be opt-in, narrowly scoped, and validated by
+Realtime Database Security Rules before release.
