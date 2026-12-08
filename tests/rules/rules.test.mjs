@@ -144,36 +144,17 @@ test('shared module data: upload needs consent, owner can always delete it', asy
   await assertSucceeds(remove(ref(db, `${base}/sharedData/location`)));
 });
 
-test('admin commands: create, device delivers/approves, expired cannot be approved, admin cancels', async () => {
+test('admin-initiated permission commands are rejected for admins and devices', async () => {
   const a = admin();
   const d = device();
-  const now = Date.now();
-  await assertSucceeds(set(ref(a, `${R}/commands/${UID}/c1`), {
+  const payload = {
     type: 'REQUEST_PERMISSION', permissionId: 'camera', status: 'PENDING',
-    requestedBy: ADMIN, createdAt: serverTimestamp(), updatedAt: serverTimestamp(), expiresAt: now + 3600_000,
-  }));
-  await assertFails(set(ref(d, `${R}/commands/${UID}/c9`), {
-    type: 'REQUEST_PERMISSION', permissionId: 'camera', status: 'PENDING',
-    requestedBy: UID, createdAt: serverTimestamp(), expiresAt: now + 3600_000,
-  }));
-  await assertSucceeds(update(ref(d, `${R}/commands/${UID}/c1`), { status: 'DELIVERED', deliveredAt: serverTimestamp(), updatedAt: serverTimestamp() }));
-  await assertSucceeds(update(ref(d, `${R}/commands/${UID}/c1`), { status: 'USER_APPROVED', respondedAt: serverTimestamp(), updatedAt: serverTimestamp() }));
-  await assertFails(update(ref(a, `${R}/commands/${UID}/c1`), { status: 'CANCELLED', updatedAt: serverTimestamp() }));
-
-  await env.withSecurityRulesDisabled(async (ctx) => {
-    const db = ctx.database();
-    await set(ref(db, `${R}/commands/${UID}/c2`), {
-      type: 'REQUEST_PERMISSION', permissionId: 'camera', status: 'PENDING', requestedBy: ADMIN, createdAt: 1, expiresAt: 2,
-    });
-    await set(ref(db, `${R}/commands/${UID}/c3`), {
-      type: 'SHOW_EXPLANATION', permissionId: 'camera', status: 'PENDING', requestedBy: ADMIN, createdAt: 1, expiresAt: now + 3600_000,
-    });
-  });
-  await assertFails(update(ref(d, `${R}/commands/${UID}/c2`), { status: 'USER_APPROVED', updatedAt: serverTimestamp() }));
-  await assertSucceeds(update(ref(d, `${R}/commands/${UID}/c2`), { status: 'EXPIRED', updatedAt: serverTimestamp() }));
-  await assertSucceeds(update(ref(a, `${R}/commands/${UID}/c3`), {
-    status: 'CANCELLED', cancelledAt: serverTimestamp(), cancelledBy: ADMIN, updatedAt: serverTimestamp(),
-  }));
+    requestedBy: ADMIN, createdAt: serverTimestamp(), expiresAt: Date.now() + 3600_000,
+  };
+  await assertFails(set(ref(a, `${R}/commands/${UID}/c1`), payload));
+  await assertFails(set(ref(d, `${R}/commands/${UID}/c1`), payload));
+  await assertFails(get(ref(a, `${R}/commands`)));
+  await assertFails(get(ref(d, `${R}/commands/${UID}`)));
 });
 
 test('in-app account deletion: users/{uid} and commands/{uid} removed atomically', async () => {
