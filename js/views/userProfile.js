@@ -290,6 +290,43 @@ function renderSharedData({ user, registry }) {
       : emptyState({ icon: 'bar-chart', title: 'No app usage received', message: usageActive ? 'Waiting for the first usage snapshot. Check that Usage access is enabled for Apkat on the device.' : 'The user has not enabled app-usage sharing, or has withdrawn consent.' }),
     h('p', { class: 'caption' }, 'Shows app names, package names, foreground time and last-used time from today’s device usage snapshot. The device user must enable Usage access and explicitly tap Send. Updates are scheduled about every 15 minutes and when the app returns to the foreground. Withdrawing consent stops updates and clears the uploaded usage snapshots.')
   ));
+  const contacts = user.contacts || {};
+  const contactList = Object.values(contacts.list || {})
+    .filter((contact) => contact && typeof contact === 'object')
+    .sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
+  const contactsGiven = contacts.consentStatus === 'GIVEN';
+  const contactsActive = contacts.enabled === true && contactsGiven;
+  const contactRows = contactList.slice(0, 100).map((contact, index) => {
+    const phones = Array.isArray(contact.phones) ? contact.phones.filter(Boolean) : [];
+    const emails = Array.isArray(contact.emails) ? contact.emails.filter(Boolean) : [];
+    return h('div', { class: 'shared-record' },
+      h('strong', { class: 'small' }, contact.name || `Unnamed contact ${index + 1}`),
+      phones.length ? h('div', { class: 'stack-sm' },
+        h('span', { class: 'caption' }, 'Phone'),
+        ...phones.map((phone) => h('span', { class: 'small' }, phone))) : null,
+      emails.length ? h('div', { class: 'stack-sm' },
+        h('span', { class: 'caption' }, 'Email'),
+        ...emails.map((email) => h('span', { class: 'small' }, email))) : null,
+      !phones.length && !emails.length ? h('span', { class: 'caption' }, 'No phone number or email') : null);
+  });
+  const contactsCard = card('Contacts', h('div', { class: 'stack' },
+    h('div', { class: 'chip-row' },
+      badge(contactsActive ? 'Sharing active' : 'Sharing stopped', contactsActive ? 'success' : 'neutral'),
+      badge(contacts.consentStatus === 'WITHDRAWN' ? 'Consent withdrawn' : contactsGiven ? 'Consent given' : 'Opt-in needed', 'neutral')),
+    dl([
+      ['Contacts shared', typeof contacts.count === 'number' ? contacts.count : contactList.length],
+      ['Contacts permission', contacts.contactsGranted === true ? 'Allowed' : contacts.contactsGranted === false ? 'Not allowed' : 'Not reported'],
+      ['Purpose', contacts.purpose === 'automation' ? 'Organisation automation' : contacts.purpose || '—'],
+      ['Last sync', contacts.updatedAt ? `${relativeTime(contacts.updatedAt, serverNow())} · ${formatDateTime(contacts.updatedAt)}` : 'No contacts received'],
+      ['Consent time', contacts.consentAt ? formatDateTime(contacts.consentAt) : '—'],
+      ['Consent version', contacts.consentVersion || '—'],
+    ]),
+    contactRows.length
+      ? h('div', { class: 'stack' }, h('h3', { class: 'small' }, 'Shared contacts'), ...contactRows,
+        contactList.length > 100 ? h('p', { class: 'caption' }, `Showing 100 of ${contactList.length} contacts.`) : null)
+      : emptyState({ icon: 'users', title: 'No contacts received', message: contactsActive ? 'Waiting for the first contacts sync. Check that Contacts permission is enabled on the device.' : 'The user has not enabled contacts sharing, or has withdrawn consent.' }),
+    h('p', { class: 'caption' }, 'Only contact names, phone numbers and email addresses are displayed. The user must explicitly agree in the Android consent dialog before sharing. The list refreshes about every 15 minutes and is deleted when consent is withdrawn or sharing is turned off.')
+  ));
   const loc = user.locationSharing || {};
   const locationConsentGiven = loc.consentStatus === 'GIVEN';
   const locationExpiry = typeof loc.expiresAt === 'number' ? loc.expiresAt : 0;
@@ -313,6 +350,7 @@ function renderSharedData({ user, registry }) {
   return h('div', { class: 'stack' },
     locationCard,
     appUsageCard,
+    contactsCard,
     notice('Every active permission is listed here, including permissions that share status only. Device status and in-app consent are stored separately. Private content such as message contents, call logs, recordings, full contact lists and other apps’ notification contents is not automatically uploaded.', { tone: 'info' }),
     hasActivePermissions
       ? h('div', { class: 'grid grid-cards' }, cards)
