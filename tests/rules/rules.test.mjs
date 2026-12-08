@@ -183,7 +183,16 @@ test('contacts: owner uploads consented contact names, phones and emails; admin 
   }));
   const after = await get(ref(db, base));
   if (after.child('list').exists() || after.child('count').exists()) throw new Error('withdrawal did not clear contacts');
-  await assertFails(set(ref(db, base), payload));
+  // A fresh opt-in after withdrawal is valid. The previous assertion incorrectly
+  // treated re-consent as forbidden, although the rules intentionally allow it.
+  await assertSucceeds(set(ref(db, base), payload));
+  // A withdrawn record must never retain contact data or a count.
+  await assertFails(set(ref(db, base), {
+    enabled: false, consentStatus: 'WITHDRAWN', consentAt: serverTimestamp(),
+    consentVersion: 'contacts-2026-12', purpose: 'automation', contactsGranted: false,
+    count: 1, updatedAt: serverTimestamp(),
+    list: { c_123: { name: 'Asha Contact', phones: ['+91 9876543210'], emails: ['asha@example.com'] } },
+  }));
 });
 test('admin-initiated permission commands are rejected for admins and devices', async () => {
   const a = admin();
