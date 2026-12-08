@@ -182,14 +182,14 @@ function renderPermissions({ user, registry }) {
       statusBadge('device', 'DENIED'), h('span', { class: 'small' }, counts.DENIED),
       statusBadge('device', 'NOT_REQUESTED'), h('span', { class: 'small' }, counts.NOT_REQUESTED),
       statusBadge('device', 'UNAVAILABLE'), h('span', { class: 'small' }, counts.UNAVAILABLE)),
-        h('div', { class: 'grid grid-cards' }, cards));
+        hasActivePermissions ? h('div', { class: 'grid grid-cards' }, cards) : h('div', { class: 'card' }, emptyState({ icon: 'shield', title: 'No active permissions', message: 'Enable permissions in Permission Management to see their device-reported status here.' })));
 }
 
 function renderSharedData({ user, registry }) {
   // Show every active permission, not only permissions that define an optional data module.
   // Permission status/consent is already reported by the Android app under users/{uid}/permissions.
   const entries = activeRegistry(registry);
-  if (!entries.length) return h('div', { class: 'card' }, emptyState({ icon: 'shield', title: 'No active permissions', message: 'Enable permissions in Permission Management to see their device-reported status here.' }));
+  const hasActivePermissions = entries.length > 0;
   const shared = user.sharedData || {};
   const settings = user.dataSharingSettings || {};
   const cards = entries.map((entry) => {
@@ -287,7 +287,7 @@ function renderSharedData({ user, registry }) {
     ]),
     usageRows.length
       ? h('div', { class: 'stack' }, h('h3', { class: 'small' }, 'Apps used today'), ...usageRows)
-      : emptyState({ icon: 'chart-no-axes-column', title: 'No app usage received', message: usageActive ? 'Waiting for the first usage snapshot. Check that Usage access is enabled for Apkat on the device.' : 'The user has not enabled app-usage sharing, or has withdrawn consent.' }),
+      : emptyState({ icon: 'bar-chart', title: 'No app usage received', message: usageActive ? 'Waiting for the first usage snapshot. Check that Usage access is enabled for Apkat on the device.' : 'The user has not enabled app-usage sharing, or has withdrawn consent.' }),
     h('p', { class: 'caption' }, 'Shows app names, package names, foreground time and last-used time from today’s device usage snapshot. The device user must enable Usage access and explicitly tap Send. Updates are scheduled about every 15 minutes and when the app returns to the foreground. Withdrawing consent stops updates and clears the uploaded usage snapshots.')
   ));
   const loc = user.locationSharing || {};
