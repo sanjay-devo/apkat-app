@@ -48,7 +48,6 @@ function render(host, data) {
     stat('Online', o.online, '#/monitoring?status=online', '', 'online'),
     stat('Offline', o.offline, '#/monitoring?status=offline', '', 'offline'),
     stat('Granted permissions', o.granted, '#/permissions', 'check'),
-    stat('Denied permissions', o.denied, '#/permissions', 'x'),
     stat('Denied permissions', o.denied, '#/permissions', 'x'));
 
   const recentUsers = h('section', { class: 'card' },
