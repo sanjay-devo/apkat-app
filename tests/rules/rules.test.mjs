@@ -144,6 +144,31 @@ test('shared module data: upload needs consent, owner can always delete it', asy
   await assertSucceeds(remove(ref(db, `${base}/sharedData/location`)));
 });
 
+test('app usage: owner can upload the consented daily snapshot and withdraw by clearing snapshots', async () => {
+  const db = device();
+  const base = `${R}/users/${UID}/appUsage`;
+  const now = Date.now();
+  const snapshot = {
+    date: '2026-12-09', windowStart: now - 86_400_000, windowEnd: now,
+    totalForegroundMs: 60_000, appCount: 1,
+    apps: { com_example_app: { packageName: 'com.example.app', appName: 'Example App', foregroundMs: 60_000, lastUsedAt: now - 500 } },
+  };
+  await assertFails(set(ref(db, base), {
+    enabled: true, consentStatus: 'GIVEN', consentAt: serverTimestamp(), consentVersion: 'app-usage-2026-12',
+    usageAccessGranted: true, updatedAt: serverTimestamp(), today: snapshot, daily: { '2026-12-09': snapshot },
+  }));
+  await assertSucceeds(set(ref(db, base), {
+    enabled: true, consentStatus: 'GIVEN', consentAt: serverTimestamp(), consentVersion: 'app-usage-2026-12',
+    usageAccessGranted: true, updatedAt: serverTimestamp(), today: snapshot, daily: { '2026-12-09': snapshot },
+  }));
+  await assertFails(set(ref(device(OTHER), base), { enabled: true, consentStatus: 'GIVEN', consentAt: serverTimestamp() }));
+  await assertFails(set(ref(db, `${base}/today/apps/com_example_app/extra`), 'unexpected'));
+  await assertSucceeds(update(ref(db, base), {
+    enabled: false, consentStatus: 'WITHDRAWN', today: null, daily: null, updatedAt: serverTimestamp(),
+  }));
+  const after = await get(ref(db, base));
+  if (after.child('today').exists() || after.child('daily').exists()) throw new Error('withdrawal did not clear app usage snapshots');
+});
 test('admin-initiated permission commands are rejected for admins and devices', async () => {
   const a = admin();
   const d = device();
