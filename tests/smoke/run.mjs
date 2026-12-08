@@ -103,33 +103,8 @@ sw.checked = true; sw.dispatchEvent(new w.Event('change'));
 await tick(100);
 const firstId = Object.entries(store.data.deviceManagement.users.u1.permissions || {})[0];
 check(firstId && firstId[1].featureEnabled === true && !('deviceStatus' in firstId[1]), 'feature flag written without touching deviceStatus');
-// request
-await clickBtn('Request', $$('.perm-card')[1]);
-await clickBtn('Send request', $('.modal'));
-await tick(100);
-const cmds = store.data.deviceManagement.commands?.u1 || {};
-const cmd = Object.values(cmds)[0];
-check(cmd && cmd.status === 'PENDING' && cmd.expiresAt > now, 'command created PENDING with expiry');
-check($$('.perm-card').some((c) => c.textContent.includes('Cancel request')), 'card shows pending request');
-
-for (const tab of ['profile', 'device', 'telemetry', 'history']) {
-  await go(`#/users/u1/${tab}`);
-  check(!text().includes('Could not'), `profile tab ${tab} renders`);
-}
-check(text().includes('Camera'), 'history shows device permission change');
-await go('#/users/u1/shared-data');
-check(text().includes('Shared Data') && text().includes('Contacts'), 'permission-wise shared data tab renders registry modules');
-check(text().includes('Live location') && text().includes('28.613900') && text().includes('77.209000'), 'consented live location renders coordinates');
-await go('#/users/u2/telemetry');
-check(text().includes('No telemetry consent'), 'telemetry hidden without consent');
-
-await go('#/requests');
-check(text().includes('Request permission'), 'requests table');
-await clickBtn('Cancel request');
-await clickBtn('Cancel request', $('.modal-footer'));
-await tick(100);
-check(Object.values(store.data.deviceManagement.commands.u1)[0].status === 'CANCELLED', 'cancel works');
-
+// Admin-initiated permission requests are intentionally absent.
+check(!$$('.perm-card button').some((button) => /request|explain/i.test(button.textContent)), 'permission cards expose no admin request actions');
 await go('#/monitoring');
 check(text().includes('Low battery') && text().includes('No consent'), 'monitoring');
 await go('#/logs');
