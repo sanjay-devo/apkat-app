@@ -262,13 +262,16 @@
             }
           },
           "locationSharing": {
-            ".write": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && auth.uid === $uid && (!newData.exists() || newData.child('enabled').val() !== true || (newData.child('consentStatus').val() === 'GIVEN' && newData.child('expiresAt').isNumber() && newData.child('expiresAt').val() > now && newData.child('expiresAt').val() <= now + 259200000))",
             ".validate": "!newData.exists() || newData.hasChildren(['enabled','consentStatus'])",
             "enabled": {
               ".validate": "newData.isBoolean()"
             },
             "consentStatus": {
               ".validate": "newData.isString() && newData.val().matches(/^(GIVEN|WITHDRAWN)$/)"
+            },
+            "expiresAt": {
+              ".validate": "newData.isNumber() && newData.val() <= now + 259200000"
             },
             "consentAt": {
               ".validate": "newData.isNumber() && newData.val() <= now"
