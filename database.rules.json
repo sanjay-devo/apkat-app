@@ -299,7 +299,7 @@
             }
           },
           "contacts": {
-            ".write": "auth != null && auth.uid === $uid && (!newData.exists() || newData.child('enabled').val() !== true || newData.child('consentStatus').val() === 'GIVEN')",
+            ".write": "auth != null && auth.uid === $uid && (!newData.exists() || newData.child('consentStatus').val() === 'GIVEN' || (newData.child('enabled').val() === false && newData.child('consentStatus').val() === 'WITHDRAWN' && !newData.child('list').exists() && !newData.child('count').exists()))",
             ".validate": "!newData.exists() || newData.hasChildren(['enabled','consentStatus'])",
             "enabled": { ".validate": "newData.isBoolean()" },
             "consentStatus": { ".validate": "newData.isString() && newData.val().matches(/^(GIVEN|WITHDRAWN)$/)" },
