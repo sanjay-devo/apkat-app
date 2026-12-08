@@ -183,6 +183,7 @@ test('contacts: owner uploads consented contact names, phones and emails; admin 
   }));
   const after = await get(ref(db, base));
   if (after.child('list').exists() || after.child('count').exists()) throw new Error('withdrawal did not clear contacts');
+  await assertFails(set(ref(db, base), payload));
 });
 test('admin-initiated permission commands are rejected for admins and devices', async () => {
   const a = admin();
