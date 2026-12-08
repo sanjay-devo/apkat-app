@@ -1,7 +1,7 @@
 import { PATHS } from '../services/paths.js';
 import { serverNow } from '../services/connection.js';
 import {
-  normalizeUsers, normalizeRegistry, flattenCommands, flattenLogs, computeOverview, displayName, contactLine,
+  normalizeUsers, normalizeRegistry, flattenLogs, computeOverview, displayName, contactLine,
 } from '../lib/model.js';
 import { relativeTime, formatDateTime, humanize } from '../lib/format.js';
 import { h, replace } from '../components/dom.js';
@@ -33,7 +33,7 @@ function render(host, data) {
   const now = serverNow();
   const users = normalizeUsers(data.users);
   const registry = normalizeRegistry(data.registry);
-  const commands = flattenCommands(data.commands);
+  const commands = [];
   const logs = flattenLogs(data.logs).filter((l) => l.actorUid);
   const o = computeOverview({ users, registry, commands, now });
   const usersById = new Map(users.map((u) => [u.uid, u]));
@@ -49,7 +49,7 @@ function render(host, data) {
     stat('Offline', o.offline, '#/monitoring?status=offline', '', 'offline'),
     stat('Granted permissions', o.granted, '#/permissions', 'check'),
     stat('Denied permissions', o.denied, '#/permissions', 'x'),
-    stat('Pending requests', o.pending, '#/requests?status=active', 'send'));
+    stat('Denied permissions', o.denied, '#/permissions', 'x'));
 
   const recentUsers = h('section', { class: 'card' },
     h('div', { class: 'card-header' }, h('h2', null, 'Recently registered'), h('a', { class: 'btn btn-ghost btn-sm', href: '#/users' }, 'View all')),
