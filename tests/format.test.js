@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  formatDateTime, formatDate, relativeTime, formatBytes, formatPercent, initials, toCsv,
+} from '../js/lib/format.js';
+
+test('date and time formatting accepts an explicit locale and timezone', () => {
+  const timestamp = Date.UTC(2026, 0, 2, 3, 4);
+  const expected = new Intl.DateTimeFormat('en-GB', {
+    dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata',
+  }).format(new Date(timestamp));
+  assert.equal(formatDateTime(timestamp, { locale: 'en-GB', timeZone: 'Asia/Kolkata' }), expected);
+});
+
+test('date formatting accepts an explicit timezone', () => {
+  const timestamp = Date.UTC(2026, 0, 2, 3, 4);
+  const expected = new Intl.DateTimeFormat('en-US', {
+    dateStyle: 'medium', timeZone: 'America/Los_Angeles',
+  }).format(new Date(timestamp));
+  assert.equal(formatDate(timestamp, { locale: 'en-US', timeZone: 'America/Los_Angeles' }), expected);
+});
+
+test('relative time and numeric values use the selected locale', () => {
+  const now = Date.UTC(2026, 0, 2, 3, 4);
+  assert.equal(relativeTime(now - 5 * 60_000, now, 'fr-FR'), new Intl.RelativeTimeFormat('fr-FR', { numeric: 'auto' }).format(-5, 'minute'));
+  assert.equal(formatBytes(1.5 * 1024 * 1024, 'de-DE'), '1,5 MB');
+  assert.equal(formatPercent(12, 'de-DE'), '12 %');
+});
+
+test('CSV keeps real newlines and initials split names across locales', () => {
+  assert.equal(initials('Ada Lovelace'), 'AL');
+  assert.equal(toCsv([{ value: 'one' }, { value: 'two' }], [{ label: 'value', value: (row) => row.value }]), 'value\none\ntwo');
+});
