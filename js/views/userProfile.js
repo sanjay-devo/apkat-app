@@ -1,11 +1,10 @@
-import { PATHS, COMMAND_TYPE, COMMAND_TYPE_LABELS } from '../services/paths.js';
+import { PATHS } from '../services/paths.js';
 import { listenAll } from '../services/listeners.js';
 import { serverNow } from '../services/connection.js';
 import { setFeatureEnabled } from '../services/users.js';
-import { cancelCommand } from '../services/commands.js';
 import {
-  normalizeUser, normalizeRegistry, activeRegistry, permissionState, isSupportedOnDevice, userCommandsList,
-  activeCommandsByPermission, effectiveCommandStatus, flattenLogs, userHistoryList, displayName, registryById,
+  normalizeUser, normalizeRegistry, activeRegistry, permissionState, isSupportedOnDevice,
+  flattenLogs, userHistoryList, displayName, registryById,
   authMethod, AUTH_METHOD_LABELS,
 } from '../lib/model.js';
 import { formatDateTime, relativeTime, formatBytes, formatPercent, sdkLabel, humanize } from '../lib/format.js';
@@ -18,7 +17,6 @@ import { permissionCard } from '../components/permissionCard.js';
 import { emptyState, errorState, notice, skeletonPage } from '../components/feedback.js';
 import { confirmDialog } from '../components/modal.js';
 import { toast, toastSuccess } from '../components/toast.js';
-import { openRequestDialog } from '../components/requestDialog.js';
 import { confirmDeleteUser } from './users.js';
 
 const TABS = [
@@ -42,14 +40,12 @@ export function mount(root, { params }) {
     unsub = listenAll({
       user: PATHS.user(uid),
       registry: PATHS.registry(),
-      commands: PATHS.userCommands(uid),
       logs: PATHS.userLogs(uid),
     }, (raw) => {
       if (!raw.user) { data = null; renderMissing(); return; }
       data = {
         user: normalizeUser(uid, raw.user),
         registry: normalizeRegistry(raw.registry),
-        commands: userCommandsList(uid, raw.commands),
         logs: flattenLogs({ [uid]: raw.logs }),
       };
       renderPage();
@@ -79,7 +75,6 @@ export function mount(root, { params }) {
           h('div', { class: 'row' }, presenceBadge(user), h('span', { class: 'kbd-id' }, user.uid),
             iconButton('copy', 'Copy user ID', { onClick: async () => { if (await copyText(user.uid)) toast('User ID copied.'); } })))),
       h('div', { class: 'page-header-actions' },
-        button('New request', { variant: 'primary', iconName: 'send', disabled: !user.hasDevice, onClick: () => openRequestDialog({ users: [user], registry: data.registry, uid }) }),
         button('Delete data', { variant: 'danger-outline', iconName: 'trash', onClick: () => confirmDeleteUser(user, { onDone: () => { window.location.hash = '#/users'; } }) })));
 
     if (!header) {
@@ -161,13 +156,11 @@ function renderDevice({ user }) {
     ])));
 }
 
-function renderPermissions({ user, registry, commands }) {
+function renderPermissions({ user, registry }) {
   const entries = activeRegistry(registry);
   if (!entries.length) {
     return h('div', { class: 'card' }, emptyState({ icon: 'shield', title: 'No active permissions in the registry', message: 'Add or enable permissions in Permission Management. They will appear here automatically.', action: { label: 'Open Permission Management', onClick: () => { window.location.hash = '#/permissions'; } } }));
   }
-  const now = serverNow();
-  const pendingByPerm = activeCommandsByPermission(commands, now);
   const counts = { GRANTED: 0, DENIED: 0, NOT_REQUESTED: 0, UNAVAILABLE: 0 };
   const cards = entries.map((entry) => {
     const state = permissionState(user, entry.permissionId);
@@ -175,15 +168,11 @@ function renderPermissions({ user, registry, commands }) {
     return permissionCard({
       entry,
       state,
-      pending: pendingByPerm.get(entry.permissionId) || null,
       supported: isSupportedOnDevice(entry, user),
       onToggleFeature: async (on) => {
         await setFeatureEnabled(user.uid, entry, on);
         toastSuccess(`App feature for ${entry.name} ${on ? 'enabled' : 'disabled'}.`);
       },
-      onRequest: () => openRequestDialog({ users: [user], registry, uid: user.uid, permissionId: entry.permissionId, type: COMMAND_TYPE.REQUEST_PERMISSION }),
-      onExplain: () => openRequestDialog({ users: [user], registry, uid: user.uid, permissionId: entry.permissionId, type: COMMAND_TYPE.SHOW_EXPLANATION }),
-      onCancel: (cmd) => confirmCancel(cmd, entry.name),
     });
   });
   return h('div', { class: 'stack' },
@@ -193,17 +182,7 @@ function renderPermissions({ user, registry, commands }) {
       statusBadge('device', 'DENIED'), h('span', { class: 'small' }, counts.DENIED),
       statusBadge('device', 'NOT_REQUESTED'), h('span', { class: 'small' }, counts.NOT_REQUESTED),
       statusBadge('device', 'UNAVAILABLE'), h('span', { class: 'small' }, counts.UNAVAILABLE)),
-    user.hasDevice ? null : notice('This user has no registered device, so requests cannot be delivered yet.', { tone: 'warning', iconName: 'alert' }),
-    h('div', { class: 'grid grid-cards' }, cards));
-}
-
-function confirmCancel(cmd, name) {
-  return confirmDialog({
-    title: 'Cancel this request?',
-    message: `The pending “${COMMAND_TYPE_LABELS[cmd.type] || cmd.type}” request for ${name} will be cancelled. If the phone already showed it, the app will dismiss it.`,
-    confirmLabel: 'Cancel request',
-    onConfirm: async () => { await cancelCommand(cmd, name); toastSuccess('Request cancelled.'); },
-  });
+        h('div', { class: 'grid grid-cards' }, cards));
 }
 
 function renderSharedData({ user, registry }) {
@@ -291,7 +270,7 @@ function renderSharedData({ user, registry }) {
       ['Consent expires', locationExpiry ? formatDateTime(locationExpiry) : '—'],
     ]),
     hasCoords ? h('a', { class: 'btn btn-secondary', href: `https://www.google.com/maps?q=${loc.latitude},${loc.longitude}`, target: '_blank', rel: 'noopener noreferrer' }, 'Open in Google Maps') : null,
-    h('p', { class: 'caption' }, 'Android Fine Location access and live-location sharing are separate. The device user must explicitly agree in the app’s Data Sharing screen. Consent expires after 72 hours; expired consent is not treated as active and coordinates are hidden. Updates target approximately 5 seconds while the foreground location service is active.')
+    h('p', { class: 'caption' }, 'Android Fine Location access and live-location sharing are separate. The device user must explicitly agree in the app’s Data Sharing screen. Consent expires after 72 hours; expired consent is not treated as active and coordinates are hidden. Updates target approximately 10 seconds while the foreground location service is active.')
   ));
   return h('div', { class: 'stack' },
     locationCard,
@@ -328,7 +307,7 @@ function renderTelemetry({ user }) {
         h('span', { class: 'caption' }, network.connected === true ? 'Connected' : network.connected === false ? 'Not connected' : 'Connection unknown')), icon('wifi'))));
 }
 
-function renderHistory({ user, registry, commands, logs }) {
+function renderHistory({ user, registry, logs }) {
   const byId = registryById(registry);
   const now = serverNow();
   const permName = (id) => byId.get(id)?.name || id || '';
@@ -341,16 +320,10 @@ function renderHistory({ user, registry, commands, logs }) {
             : humanize(x.type),
       meta: 'Reported by device',
     })),
-    ...commands.map((c) => ({
-      at: c.createdAt, kind: 'request',
-      title: `${COMMAND_TYPE_LABELS[c.type] || humanize(c.type)}: ${permName(c.permissionId)}`,
-      meta: `Request by ${c.requestedByEmail || 'admin'}`,
-      status: effectiveCommandStatus(c, now),
-    })),
     ...logs.filter((l) => l.action !== 'COMMAND_CREATED').map((l) => ({ at: l.timestamp, kind: 'admin', title: l.summary || humanize(l.action), meta: `Admin · ${l.actorEmail}` })),
   ].sort((a, b) => (b.at || 0) - (a.at || 0));
 
-  if (!items.length) return h('div', { class: 'card' }, emptyState({ icon: 'clock', title: 'No history yet', message: 'Permission changes, consent changes, requests and admin actions for this user will appear here.' }));
+  if (!items.length) return h('div', { class: 'card' }, emptyState({ icon: 'clock', title: 'No history yet', message: 'Permission changes, consent changes and admin actions for this user will appear here.' }));
 
   return h('section', { class: 'card' }, h('div', { class: 'card-body' },
     h('ul', { class: 'timeline' }, items.slice(0, 300).map((it) => h('li', { class: 'timeline-item' },
