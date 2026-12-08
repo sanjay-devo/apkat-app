@@ -1,11 +1,33 @@
+import { icon } from './icons.js';
+
 /**
  * Global disclosure behaviour for dashboard cards.
- * Every supported card starts collapsed, including cards rendered later by
- * live Firebase updates, route changes, tables, and permission lists.
+ * Expanded state is remembered by a stable card key so Firebase-driven DOM
+ * replacements do not unexpectedly collapse a card the admin is using.
  */
-export function enableGlobalCardCollapse(root) {
-  const cardSelector = '.card, .perm-card, .table-card';
+const expandedCards = new Map();
+const cardSelector = '.card, .perm-card, .table-card';
 
+function cardTitle(card, header) {
+  return card.dataset.collapseKey ||
+    header.querySelector('h2, h3, [data-card-title]')?.textContent?.trim() ||
+    card.getAttribute('aria-label') ||
+    card.querySelector('caption')?.textContent?.trim() ||
+    'card';
+}
+
+function stableCardKey(card, header) {
+  const title = cardTitle(card, header);
+  const parent = card.parentElement;
+  const siblings = parent ? Array.from(parent.children).filter((node) =>
+    node.matches?.(cardSelector) &&
+    (node.dataset.collapseKey || node.querySelector('.card-header h2, .card-header h3, .perm-head h3, .table-toolbar h2, .table-toolbar h3')?.textContent?.trim() || node.getAttribute('aria-label')) === title
+  ) : [];
+  const ordinal = Math.max(0, siblings.indexOf(card));
+  return [location.hash || 'dashboard', parent?.className || '', card.className || '', title, ordinal].join('|');
+}
+
+export function enableGlobalCardCollapse(root) {
   const initialize = (scope = root) => {
     const cards = [];
     if (scope.nodeType === Node.ELEMENT_NODE && scope.matches(cardSelector)) cards.push(scope);
@@ -13,7 +35,6 @@ export function enableGlobalCardCollapse(root) {
 
     for (const card of cards) {
       if (card.dataset.collapseReady === 'true') continue;
-
       const header = Array.from(card.children).find((child) =>
         child.matches('.card-header, .perm-head, .table-toolbar, h2, h3'));
       if (!header) continue;
@@ -21,50 +42,47 @@ export function enableGlobalCardCollapse(root) {
       const content = Array.from(card.children).filter((child) => child !== header);
       if (!content.length) continue;
 
+      const title = cardTitle(card, header);
+      const key = stableCardKey(card, header);
       const panelId = `card-panel-${Math.random().toString(36).slice(2, 10)}`;
       const panel = document.createElement('div');
       panel.id = panelId;
       panel.className = 'card-collapse-content';
-
-      // Keep the card's original content and event handlers intact; only move
-      // its existing child nodes into a disclosure panel.
       content.forEach((node) => panel.appendChild(node));
       card.appendChild(panel);
 
       const toggle = document.createElement('button');
       toggle.type = 'button';
-      toggle.className = 'card-collapse-toggle';
-      toggle.textContent = 'Expand';
+      toggle.className = 'card-collapse-toggle icon-btn';
       toggle.setAttribute('aria-expanded', 'false');
       toggle.setAttribute('aria-controls', panelId);
-      toggle.setAttribute('aria-label', `Expand ${header.querySelector('h2, h3')?.textContent?.trim() || 'card'}`);
+      toggle.setAttribute('title', 'Expand');
+      toggle.setAttribute('aria-label', `Expand ${title}`);
       header.appendChild(toggle);
 
       const setExpanded = (expanded) => {
+        expandedCards.set(key, expanded);
         panel.hidden = !expanded;
-        toggle.textContent = expanded ? 'Collapse' : 'Expand';
+        toggle.replaceChildren(icon(expanded ? 'chevron-up' : 'chevron-down', { size: 18 }));
         toggle.setAttribute('aria-expanded', String(expanded));
-        toggle.setAttribute('aria-label', `${expanded ? 'Collapse' : 'Expand'} ${header.querySelector('h2, h3')?.textContent?.trim() || 'card'}`);
+        toggle.setAttribute('title', expanded ? 'Collapse' : 'Expand');
+        toggle.setAttribute('aria-label', `${expanded ? 'Collapse' : 'Expand'} ${title}`);
         card.classList.toggle('is-card-collapsed', !expanded);
       };
 
       toggle.addEventListener('click', () => {
         setExpanded(toggle.getAttribute('aria-expanded') !== 'true');
       });
-      setExpanded(false);
+      setExpanded(expandedCards.get(key) === true);
+      card.dataset.collapseKeyResolved = key;
       card.dataset.collapseReady = 'true';
     }
   };
 
   initialize(root);
-  // Resolve the observer from the root document first so browser-like test
-  // environments (for example jsdom) work without copying it to globalThis.
   const Observer = root?.ownerDocument?.defaultView?.MutationObserver ?? globalThis.MutationObserver;
   if (!Observer) return () => {};
-
   const observer = new Observer((records) => {
-    // Scan the root as well as added elements. This also catches cards whose
-    // content is populated in a later DOM update after their wrapper appears.
     initialize(root);
     for (const record of records) {
       for (const node of record.addedNodes) {
