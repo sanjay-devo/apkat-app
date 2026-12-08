@@ -22,7 +22,7 @@ export function mount(root) {
     registry: PATHS.registry(),
     logs: PATHS.activityLogs(),
   }, (data) => render(host, data), {
-    skeleton: () => h('div', { class: 'stack' }, skeletonStats(7), h('div', { class: 'grid grid-2' },
+    skeleton: () => h('div', { class: 'stack' }, skeletonStats(6), h('div', { class: 'grid grid-2' },
       h('div', { class: 'card card-pad stack' }, skeletonLine('40%', 18), skeletonLine(), skeletonLine(), skeletonLine()),
       h('div', { class: 'card card-pad stack' }, skeletonLine('40%', 18), skeletonLine(), skeletonLine(), skeletonLine()))),
   });
