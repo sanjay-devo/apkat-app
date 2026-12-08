@@ -54,6 +54,7 @@ export function normalizeUser(uid, raw) {
       privacyPolicyVersion: str(c.privacyPolicyVersion),
     },
     telemetry: obj(r.telemetry),
+    locationSharing: obj(r.locationSharing),
     sharedData: obj(r.sharedData),
     dataSharingSettings: obj(r.dataSharingSettings),
     history: obj(r.history),
