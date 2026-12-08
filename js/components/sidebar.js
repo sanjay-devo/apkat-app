@@ -8,7 +8,6 @@ export const NAV_ITEMS = Object.freeze([
   { id: 'users', label: 'Users & Devices', icon: 'users', href: '#/users' },
   { id: 'permissions', label: 'Permission Management', icon: 'shield', href: '#/permissions' },
   { id: 'monitoring', label: 'Device Monitoring', icon: 'activity', href: '#/monitoring' },
-  { id: 'requests', label: 'Permission Requests', icon: 'send', href: '#/requests', countKey: 'pendingRequests' },
   { id: 'logs', label: 'Activity Logs', icon: 'list', href: '#/logs' },
   { id: 'settings', label: 'Admin Settings', icon: 'sliders', href: '#/settings' },
 ]);
