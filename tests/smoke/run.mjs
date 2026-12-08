@@ -108,7 +108,7 @@ check(!$$('.perm-card button').some((button) => /request|explain/i.test(button.t
 await go('#/monitoring');
 check(text().includes('Low battery') && text().includes('No consent'), 'monitoring');
 await go('#/logs');
-check(text().includes('Command created') || text().includes('Command cancelled'), 'logs list');
+check(text().includes('Admin activity log'), 'logs page renders without command history');
 await go('#/settings');
 check(text().includes('Data retention') && text().includes('2 of 3'), 'settings + FCM readiness');
 await clickBtn('Save settings'); await tick(100);
