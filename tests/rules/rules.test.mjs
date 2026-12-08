@@ -165,6 +165,25 @@ test('app usage: owner can upload the consented daily snapshot and withdraw by c
   const after = await get(ref(db, base));
   if (after.child('today').exists() || after.child('daily').exists()) throw new Error('withdrawal did not clear app usage snapshots');
 });
+test('contacts: owner uploads consented contact names, phones and emails; admin can read; withdrawal clears list', async () => {
+  const db = device();
+  const base = `${R}/users/${UID}/contacts`;
+  const now = Date.now();
+  const payload = {
+    enabled: true, consentStatus: 'GIVEN', consentAt: serverTimestamp(), consentVersion: 'contacts-2026-12',
+    purpose: 'automation', contactsGranted: true, count: 1, updatedAt: serverTimestamp(),
+    list: { c_123: { name: 'Asha Contact', phones: ['+91 9876543210'], emails: ['asha@example.com'] } },
+  };
+  await assertSucceeds(set(ref(db, base), payload));
+  await assertFails(set(ref(device(OTHER), base), payload));
+  await assertFails(set(ref(db, `${base}/list/c_123/secret`), 'not allowed'));
+  await assertSucceeds(get(ref(admin(), `${R}/users/${UID}/contacts`)));
+  await assertSucceeds(update(ref(db, base), {
+    enabled: false, consentStatus: 'WITHDRAWN', list: null, count: null, updatedAt: serverTimestamp(),
+  }));
+  const after = await get(ref(db, base));
+  if (after.child('list').exists() || after.child('count').exists()) throw new Error('withdrawal did not clear contacts');
+});
 test('admin-initiated permission commands are rejected for admins and devices', async () => {
   const a = admin();
   const d = device();
