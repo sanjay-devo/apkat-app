@@ -70,7 +70,7 @@ export function sdkLabel(sdk) {
 }
 
 export function initials(name, fallback = '?') {
-  const parts = String(name || '').trim().split(/\\s+/).filter(Boolean);
+  const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
   if (!parts.length) return fallback;
   return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
 }
@@ -83,11 +83,11 @@ export function shortId(id, len = 8) {
 export function toCsv(rows, columns) {
   const esc = (v) => {
     const s = v == null ? '' : String(v);
-    return /[",\\n\\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const head = columns.map((c) => esc(c.label)).join(',');
-  const body = rows.map((r) => columns.map((c) => esc(c.value(r))).join(',')).join('\\n');
-  return `${head}\\n${body}`;
+  const body = rows.map((r) => columns.map((c) => esc(c.value(r))).join(',')).join('\n');
+  return `${head}\n${body}`;
 }
 
 function isTs(ts) {
