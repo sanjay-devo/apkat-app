@@ -6,6 +6,8 @@ All application data lives under one root, **`/deviceManagement`**. Path builder
 
 - **Keys are IDs, never array positions.** Users are keyed by their Firebase Auth UID. Permissions are keyed by `permissionId`. Commands and logs use push keys, which sort chronologically.
 - **Timestamps** are epoch milliseconds written with `ServerValue.TIMESTAMP`. Rules reject timestamps in the future (`<= now`).
+- **Global time display:** store timestamps as UTC epoch milliseconds only; never store a preformatted local date/time string. The dashboard formats dates with the browser's locale and timezone via Intl.DateTimeFormat / Intl.RelativeTimeFormat. CSV timestamps are exported in ISO 8601 UTC. Android should display the same instants in the device's current locale/timezone.
+
 - **Enums** are UPPER_SNAKE_CASE strings. Unknown values are rejected.
 - **Unknown fields are rejected** (`$other: { .validate: false }`). To add a field, update the rules first.
 - **Leaf writes for shared nodes.** When two parties write different fields of one node (for example a permission state, where the device writes `deviceStatus` and the admin writes `featureEnabled`), write individual child paths with `update()` / `updateChildren()`. Never `set()` the parent node.
