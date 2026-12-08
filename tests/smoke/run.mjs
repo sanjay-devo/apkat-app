@@ -30,6 +30,9 @@ store.data = { deviceManagement: {
       presence: { online: true, lastActive: now },
       consent: { telemetry: { granted: true, updatedAt: now } },
       locationSharing: { enabled: true, consentStatus: 'GIVEN', consentAt: now - 5000, latitude: 28.6139, longitude: 77.2090, accuracyMeters: 8, updatedAt: now, provider: 'fused' },
+      appUsage: { enabled: true, consentStatus: 'GIVEN', consentAt: now - 4000, usageAccessGranted: true, updatedAt: now,
+        today: { date: '2026-12-08', windowStart: now - 864e5, windowEnd: now, totalForegroundMs: 60000, appCount: 1,
+          apps: { com_example_app: { packageName: 'com.example.app', appName: 'Example App', foregroundMs: 60000, lastUsedAt: now - 500 } } } },
       telemetry: { battery: { level: 12, charging: false }, storage: { totalBytes: 128e9, freeBytes: 20e9 }, network: { type: 'WIFI', connected: true }, updatedAt: now },
       history: { h1: { type: 'PERMISSION_CHANGE', permissionId: 'camera', from: 'NOT_REQUESTED', to: 'GRANTED', at: now - 1000 } } },
     u2: { profile: { name: 'Ben', createdAt: now - 2 * 864e5 }, device: { deviceId: 'dev-2', model: 'A52', sdkInt: 30 }, presence: { online: false, lastActive: now - 3 * 864e5 } },
@@ -91,6 +94,10 @@ check($$('#main tbody tr').length === 1 && text().includes('Chitra'), 'search fi
 check([...$$('#main tbody tr')[0].querySelectorAll('td')].some((td) => td.textContent.trim() === '—'), 'missing email shows a dash');
 await go('#/users/anonU3/profile');
 check(text().includes('Chitra') && text().includes('Anonymous') && text().includes('anonU3'), 'anonymous user profile renders with sign-in method');
+
+await go('#/users/u1/shared-data');
+check(text().includes('Live location') && text().includes('App usage'), 'shared data renders location and app usage cards');
+check(text().includes('Example App') && text().includes('1m'), 'app usage card renders app name and foreground duration');
 
 await go('#/users/u1/permissions');
 check(text().includes('Health Connect Steps'), 'new registry entry auto-renders on user permissions');
