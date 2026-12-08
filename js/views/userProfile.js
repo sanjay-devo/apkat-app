@@ -270,12 +270,6 @@ function renderSharedData({ user, registry }) {
       entry.description ? h('p', { class: 'muted' }, entry.description) : null,
       dl(details),
       content,
-      moduleId ? button('Request sharing', {
-        variant: 'secondary',
-        iconName: 'send',
-        disabled: !user.hasDevice || consent.enabled === true,
-        onClick: () => openRequestDialog({ users: [user], registry, uid: user.uid, permissionId: entry.permissionId, type: COMMAND_TYPE.REQUEST_DATA_SHARING }),
-      }) : null,
       h('p', { class: 'caption' }, 'Android permission access does not itself authorize data collection. Only separately user-approved, supported data modules may upload records.')
     ));
   });
