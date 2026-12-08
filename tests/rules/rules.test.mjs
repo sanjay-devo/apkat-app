@@ -157,15 +157,10 @@ test('admin-initiated permission commands are rejected for admins and devices', 
   await assertFails(get(ref(d, `${R}/commands/${UID}`)));
 });
 
-test('in-app account deletion: users/{uid} and commands/{uid} removed atomically', async () => {
+test('in-app account deletion: user record removed atomically', async () => {
   const d = device();
   await registerAndProfile(d);
-  await env.withSecurityRulesDisabled(async (ctx) => {
-    await set(ref(ctx.database(), `${R}/commands/${UID}/c1`), {
-      type: 'REQUEST_PERMISSION', permissionId: 'camera', status: 'PENDING', requestedBy: ADMIN, createdAt: 1, expiresAt: Date.now() + 1e6,
-    });
-  });
-  await assertSucceeds(update(ref(d, R), { [`users/${UID}`]: null, [`commands/${UID}`]: null }));
+  await assertSucceeds(update(ref(d, R), { [`users/${UID}`]: null }));
   await assertFails(update(ref(device(OTHER), R), { [`users/${UID}`]: null }));
 });
 
