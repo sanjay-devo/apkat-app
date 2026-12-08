@@ -11,6 +11,7 @@ import { icon } from './components/icons.js';
 import { createSidebar } from './components/sidebar.js';
 import { toast } from './components/toast.js';
 import { startRouter } from './router.js';
+import { enableGlobalCardCollapse } from './components/cardCollapse.js';
 
 const appEl = document.getElementById('app');
 
@@ -47,6 +48,7 @@ async function boot() {
       banner,
       outlet));
   appEl.removeAttribute('aria-busy');
+  enableGlobalCardCollapse(outlet);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') appEl.classList.remove('is-nav-open'); });
 
   startConnectionMonitor((online) => {
