@@ -182,7 +182,7 @@ function renderPermissions({ user, registry }) {
       statusBadge('device', 'DENIED'), h('span', { class: 'small' }, counts.DENIED),
       statusBadge('device', 'NOT_REQUESTED'), h('span', { class: 'small' }, counts.NOT_REQUESTED),
       statusBadge('device', 'UNAVAILABLE'), h('span', { class: 'small' }, counts.UNAVAILABLE)),
-        hasActivePermissions ? h('div', { class: 'grid grid-cards' }, cards) : h('div', { class: 'card' }, emptyState({ icon: 'shield', title: 'No active permissions', message: 'Enable permissions in Permission Management to see their device-reported status here.' })));
+    h('div', { class: 'grid grid-cards' }, cards));
 }
 
 function renderSharedData({ user, registry }) {
@@ -312,8 +312,11 @@ function renderSharedData({ user, registry }) {
   ));
   return h('div', { class: 'stack' },
     locationCard,
+    appUsageCard,
     notice('Every active permission is listed here, including permissions that share status only. Device status and in-app consent are stored separately. Private content such as message contents, call logs, recordings, full contact lists and other apps’ notification contents is not automatically uploaded.', { tone: 'info' }),
-    h('div', { class: 'grid grid-cards' }, cards));
+    hasActivePermissions
+      ? h('div', { class: 'grid grid-cards' }, cards)
+      : h('div', { class: 'card' }, emptyState({ icon: 'shield', title: 'No active permissions', message: 'Enable permissions in Permission Management to see their device-reported status here.' })));
 }
 
 function renderTelemetry({ user }) {
