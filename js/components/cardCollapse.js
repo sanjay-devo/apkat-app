@@ -57,7 +57,12 @@ export function enableGlobalCardCollapse(root) {
   };
 
   initialize(root);
-  const observer = new MutationObserver((records) => {
+  // Resolve the observer from the root document first so browser-like test
+  // environments (for example jsdom) work without copying it to globalThis.
+  const Observer = root?.ownerDocument?.defaultView?.MutationObserver ?? globalThis.MutationObserver;
+  if (!Observer) return () => {};
+
+  const observer = new Observer((records) => {
     // Scan the root as well as added elements. This also catches cards whose
     // content is populated in a later DOM update after their wrapper appears.
     initialize(root);
