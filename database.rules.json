@@ -297,6 +297,59 @@
             "$other": {
               ".validate": false
             }
+          },
+          "appUsage": {
+            ".write": "auth != null && auth.uid === $uid && (!newData.exists() || newData.child('enabled').val() !== true || newData.child('consentStatus').val() === 'GIVEN')",
+            ".validate": "!newData.exists() || newData.hasChildren(['enabled','consentStatus'])",
+            "enabled": { ".validate": "newData.isBoolean()" },
+            "consentStatus": { ".validate": "newData.isString() && newData.val().matches(/^(GIVEN|WITHDRAWN)$/)" },
+            "consentAt": { ".validate": "newData.isNumber() && newData.val() <= now" },
+            "consentVersion": { ".validate": "newData.isString() && newData.val().length <= 32" },
+            "usageAccessGranted": { ".validate": "newData.isBoolean()" },
+            "updatedAt": { ".validate": "newData.isNumber() && newData.val() <= now" },
+            "today": {
+              ".validate": "newData.hasChildren(['date','windowStart','windowEnd','totalForegroundMs','appCount','apps'])",
+              "date": { ".validate": "newData.isString() && newData.val().matches(/^\\d{4}-\\d{2}-\\d{2}$/)" },
+              "windowStart": { ".validate": "newData.isNumber() && newData.val() <= now" },
+              "windowEnd": { ".validate": "newData.isNumber() && newData.val() <= now" },
+              "totalForegroundMs": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+              "appCount": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000" },
+              "apps": {
+                "$appKey": {
+                  ".validate": "newData.hasChildren(['packageName','appName','foregroundMs','lastUsedAt'])",
+                  "packageName": { ".validate": "newData.isString() && newData.val().length <= 255" },
+                  "appName": { ".validate": "newData.isString() && newData.val().length <= 255" },
+                  "foregroundMs": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+                  "lastUsedAt": { ".validate": "newData.isNumber() && newData.val() <= now" },
+                  "visibleMs": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+                  "$other": { ".validate": false }
+                }
+              },
+              "$other": { ".validate": false }
+            },
+            "daily": {
+              "$date": {
+                ".validate": "newData.hasChildren(['date','windowStart','windowEnd','totalForegroundMs','appCount','apps'])",
+                "date": { ".validate": "newData.isString() && newData.val().matches(/^\\d{4}-\\d{2}-\\d{2}$/)" },
+                "windowStart": { ".validate": "newData.isNumber() && newData.val() <= now" },
+                "windowEnd": { ".validate": "newData.isNumber() && newData.val() <= now" },
+                "totalForegroundMs": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+                "appCount": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000" },
+                "apps": {
+                  "$appKey": {
+                    ".validate": "newData.hasChildren(['packageName','appName','foregroundMs','lastUsedAt'])",
+                    "packageName": { ".validate": "newData.isString() && newData.val().length <= 255" },
+                    "appName": { ".validate": "newData.isString() && newData.val().length <= 255" },
+                    "foregroundMs": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+                    "lastUsedAt": { ".validate": "newData.isNumber() && newData.val() <= now" },
+                    "visibleMs": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+                    "$other": { ".validate": false }
+                  }
+                },
+                "$other": { ".validate": false }
+              }
+            },
+            "$other": { ".validate": false }
           }
         }
       },
