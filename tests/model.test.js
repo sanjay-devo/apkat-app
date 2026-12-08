@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import {
   normalizeUsers, normalizeRegistry, computeOverview, permissionState, effectiveCommandStatus, flattenCommands,
   flattenLogs, planSeed, planMove, planRetention, validateRegistryEntry, slugify, parseRegistryImport,
-  isSupportedOnDevice, activeCommandsByPermission, activeRegistry,
+  isSupportedOnDevice, activeCommandsByPermission, activeRegistry, displayName, contactLine, authMethod,
 } from '../js/lib/model.js';
 import { humanize, formatBytes, toCsv } from '../js/lib/format.js';
 
@@ -134,4 +134,20 @@ test('format helpers', () => {
   assert.equal(humanize('USER_APPROVED'), 'User approved');
   assert.equal(formatBytes(1536), '1.5 KB');
   assert.equal(toCsv([{ a: 'x,"y"' }], [{ label: 'a', value: (r) => r.a }]), 'a\n"x,""y"""');
+});
+
+test('anonymous users (no email) get sensible display values', () => {
+  const [anon, legacy, bare] = normalizeUsers({
+    a: { profile: { name: '', phone: '+91 9000000003', createdAt: 1 }, device: { deviceId: 'd', appVersionCode: 3 } },
+    b: { profile: { name: 'Bo', email: 'bo@example.com', createdAt: 1 }, device: { deviceId: 'e', appVersionCode: 2 } },
+    c: { profile: { name: 'Cy', createdAt: 1 } },
+  });
+  assert.equal(anon.email, '');
+  assert.equal(displayName(anon), '+91 9000000003');
+  assert.equal(contactLine(anon), '+91 9000000003');
+  assert.equal(authMethod(anon), 'anonymous');
+  assert.equal(authMethod(legacy), 'email');
+  assert.equal(authMethod(bare), 'unknown');
+  assert.equal(contactLine(bare), '');
+  assert.equal(displayName({ uid: 'xyz' }), 'xyz');
 });

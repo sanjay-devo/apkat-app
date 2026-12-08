@@ -31,7 +31,7 @@ export function mount(root, { query }) {
         test: (u, v) => (v === 'yes' ? u.consent.telemetryGranted : !u.consent.telemetryGranted) },
     ],
     columns: [
-      { key: 'user', label: 'User', render: (u) => userCell(u, [u.device.manufacturer, u.device.model].filter(Boolean).join(' ')), sortValue: (u) => displayName(u).toLowerCase(), searchValue: (u) => `${u.name} ${u.email} ${u.device.model} ${u.device.manufacturer} ${u.device.deviceId}` },
+      { key: 'user', label: 'User', render: (u) => userCell(u, [u.device.manufacturer, u.device.model].filter(Boolean).join(' ')), sortValue: (u) => displayName(u).toLowerCase(), searchValue: (u) => `${u.name} ${u.email} ${u.phone} ${u.uid} ${u.device.model} ${u.device.manufacturer} ${u.device.deviceId}` },
       { key: 'status', label: 'Status', render: presenceBadge, sortValue: presenceLabel },
       { key: 'lastActive', label: 'Last active', render: (u) => h('span', { title: formatDateTime(u.lastActive) }, relativeTime(u.lastActive, serverNow())), sortValue: (u) => u.lastActive, searchValue: () => '' },
       { key: 'android', label: 'Android', render: (u) => (u.device.androidVersion ? `Android ${u.device.androidVersion}` : sdkLabel(u.device.sdkInt)), sortValue: (u) => u.device.sdkInt },

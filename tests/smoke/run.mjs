@@ -34,6 +34,10 @@ store.data = { deviceManagement: {
       telemetry: { battery: { level: 12, charging: false }, storage: { totalBytes: 128e9, freeBytes: 20e9 }, network: { type: 'WIFI', connected: true }, updatedAt: now },
       history: { h1: { type: 'PERMISSION_CHANGE', permissionId: 'camera', from: 'NOT_REQUESTED', to: 'GRANTED', at: now - 1000 } } },
     u2: { profile: { name: 'Ben', createdAt: now - 2 * 864e5 }, device: { deviceId: 'dev-2', model: 'A52', sdkInt: 30 }, presence: { online: false, lastActive: now - 3 * 864e5 } },
+    // App 1.0.2+: anonymous Firebase Auth, so the profile has no email.
+    anonU3: { profile: { name: 'Chitra', phone: '+91 9000000003', createdAt: now - 3 * 864e5 },
+      device: { deviceId: 'dev-3', manufacturer: 'Samsung', model: 'Galaxy A15', androidVersion: '14', sdkInt: 34, appVersion: '1.0.2', appVersionCode: 3, fcmToken: 'tok3' },
+      presence: { online: true, lastActive: now } },
   },
 } };
 
@@ -83,6 +87,11 @@ check(text().includes('Asha Rao') && text().includes('Pixel 8'), 'users table');
 const search = $('#main input[type=search]');
 search.value = 'ben'; search.dispatchEvent(new w.Event('input'));
 check($$('#main tbody tr').length === 1, 'search filters users');
+search.value = '9000000003'; search.dispatchEvent(new w.Event('input'));
+check($$('#main tbody tr').length === 1 && text().includes('Chitra'), 'search finds anonymous user by phone');
+check([...$$('#main tbody tr')[0].querySelectorAll('td')].some((td) => td.textContent.trim() === '—'), 'missing email shows a dash');
+await go('#/users/anonU3/profile');
+check(text().includes('Chitra') && text().includes('Anonymous') && text().includes('anonU3'), 'anonymous user profile renders with sign-in method');
 
 await go('#/users/u1/permissions');
 check(text().includes('Health Connect Steps'), 'new registry entry auto-renders on user permissions');
@@ -127,7 +136,7 @@ check(text().includes('Low battery') && text().includes('No consent'), 'monitori
 await go('#/logs');
 check(text().includes('Command created') || text().includes('Command cancelled'), 'logs list');
 await go('#/settings');
-check(text().includes('Data retention') && text().includes('1 of 2'), 'settings + FCM readiness');
+check(text().includes('Data retention') && text().includes('2 of 3'), 'settings + FCM readiness');
 await clickBtn('Save settings'); await tick(100);
 check(store.data.deviceManagement.systemSettings?.dataRetentionDays === 365, 'settings saved');
 

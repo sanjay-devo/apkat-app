@@ -33,11 +33,23 @@ object Db {
 
 ## 1. Authentication
 
-Each device user signs in with Firebase Authentication (Email/Password, or any provider you enable). Their **Auth UID is their user ID** everywhere in the database. The app must never sign in as an admin, and admin records are invisible to it.
+From app **1.0.2** (versionCode 3) the Android app has **no sign-in or sign-up screen**. On first launch it signs in silently with **Firebase Anonymous Authentication** (`FirebaseAuth.getInstance().signInAnonymously()`), and Firebase persists that session on the device. The anonymous **Auth UID is the user ID** everywhere in the database, so the Security Rules (`auth.uid === $uid`) apply unchanged. The app must never sign in as an admin, and admin records are invisible to it (admins need a verified email, which an anonymous user never has).
+
+```kotlin
+suspend fun ensureSignedIn(): String =
+    FirebaseAuth.getInstance().currentUser?.uid
+        ?: FirebaseAuth.getInstance().signInAnonymously().await().user!!.uid
+```
+
+- **Enable the Anonymous provider**: Firebase console → Authentication → Sign-in method → **Anonymous** → Enable. Without it, `signInAnonymously()` fails with `ERROR_OPERATION_NOT_ALLOWED` and the app shows a retry screen.
+- **Profile**: the user enters it once after the terms (Full name required; Phone and Email optional) and edits it any time in Settings → Profile. **Email is optional and is usually absent**; the dashboard shows "—" and falls back to the name, phone or User ID.
+- **Identity is per install**: uninstalling the app or clearing its data discards the anonymous session, and the next launch creates a **new UID** (a new user record in the dashboard). Delete the stale record from the dashboard if needed.
+- There is no sign-out in the app. In-app account deletion removes the data, deletes the anonymous Auth user and starts a fresh anonymous session.
+- Apps up to 1.0.1 used Email/Password; the dashboard labels a user's sign-in method from the `device/appVersionCode` they report (≥ 3 = Anonymous).
 
 ## 2. Registration (first launch and every app start)
 
-Do this after sign-in and after the user has accepted the in-app terms and privacy notice.
+Do this after the anonymous sign-in and after the user has accepted the in-app terms and privacy notice.
 
 ```kotlin
 suspend fun register(uid: String, name: String, email: String?, phone: String?) {
@@ -47,7 +59,7 @@ suspend fun register(uid: String, name: String, email: String?, phone: String?) 
     val existing = ref.child("profile/createdAt").get().await()
     val profile = mutableMapOf<String, Any?>(
         "profile/name" to name,                       // required, 1–100 chars
-        "profile/email" to email,                     // ≤ 254
+        "profile/email" to email,                     // optional, ≤ 254 (null when blank)
         "profile/phone" to phone,                     // ≤ 32
         "profile/updatedAt" to now,
     )
@@ -224,7 +236,7 @@ Call `saveToken(FirebaseMessaging.getInstance().token.await())` after registrati
 ## 10. Minimum version and account deletion
 
 - Read `systemSettings/public/minAppVersionCode`. If `BuildConfig.VERSION_CODE` is lower, block usage and ask the user to update.
-- **In-app account deletion** (a Play requirement): the rules let the signed-in user delete `users/{uid}` and `commands/{uid}`. After that, call `FirebaseAuth.getInstance().currentUser?.delete()`.
+- **In-app account deletion** (a Play requirement): the rules let the signed-in user delete `users/{uid}` and `commands/{uid}`. After that, call `FirebaseAuth.getInstance().currentUser?.delete()` and sign in anonymously again for a fresh start.
 
 ## 11. Checklist
 

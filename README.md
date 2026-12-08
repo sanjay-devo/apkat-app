@@ -11,7 +11,7 @@ A production-ready web admin dashboard for a private Android device-management s
 | Area | What it does |
 |---|---|
 | **Overview** | Live totals for users, devices, online/offline, device-reported granted/denied permissions and pending requests, recent registrations, recent admin activity, and a per-permission status breakdown. Everything is computed from the database; there are no demo numbers. |
-| **Users & Devices** | Searchable, filterable, sortable and paginated table (name, user ID, email, phone, device ID, model, Android version, app version, online/offline, last active, registration date, actions). |
+| **Users & Devices** | Searchable, filterable, sortable and paginated table (name, user ID, email, phone, device ID, model, Android version, app version, online/offline, last active, registration date, actions). Email and phone are optional (device users sign in anonymously) and show "—" when absent. |
 | **User profile** | Tabs for **Profile**, **Device**, **Permissions**, **Telemetry** (only with explicit consent) and **History** (device-reported permission/consent changes, requests and admin actions). |
 | **Permission Management** | A fully dynamic **Permission Registry**: add, edit, enable/disable, archive/restore, delete (type-to-confirm), reorder, categories, risk levels, special-settings flag, Android SDK range, icon. Includes **Seed defaults** (writes only missing entries), JSON import and export. |
 | **Device Monitoring** | Presence plus consented health data (battery, storage, network) with filters for online, offline, inactive and consent. |
@@ -53,8 +53,10 @@ tests/model.test.js        Unit tests (node --test)
 
 You need a Firebase project (this repo is configured for **`apkat-app`**) and, for deployment, the [Firebase CLI](https://firebase.google.com/docs/cli) (`npm i -g firebase-tools`, then `firebase login`).
 
-### 1. Turn on Email/Password sign-in
-Firebase console → **Authentication** → **Sign-in method** → **Email/Password** → Enable.
+### 1. Turn on the sign-in providers
+Firebase console → **Authentication** → **Sign-in method**:
+- **Email/Password** → Enable. Used only by **admins** to sign in to this dashboard.
+- **Anonymous** → Enable. Used by the **Android app** (from 1.0.2), which has no login or sign-up screen and signs each device in silently. Device users therefore usually have **no email**: the dashboard shows "—" for it, falls back to name, phone or User ID, and shows the sign-in method on the user's Profile tab. Reinstalling the app or clearing its data creates a new anonymous user record.
 
 ### 2. Create the Realtime Database
 Firebase console → **Realtime Database** → **Create database**. The config expects `https://apkat-app-default-rtdb.firebaseio.com`. Start in **locked mode**.

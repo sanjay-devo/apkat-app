@@ -64,9 +64,33 @@ export function normalizeUsers(raw) {
   return Object.entries(obj(raw)).map(([uid, v]) => normalizeUser(uid, v));
 }
 
+/**
+ * Device users sign in anonymously from app 1.0.2 on, so email is often empty: fall back to
+ * phone, then the user ID.
+ */
 export function displayName(user) {
-  return user?.name || user?.email || user?.uid || 'Unknown user';
+  return user?.name || user?.email || user?.phone || user?.uid || 'Unknown user';
 }
+
+/** Secondary contact line for a user: email, else phone, else ''. */
+export function contactLine(user) {
+  return user?.email || user?.phone || '';
+}
+
+/** App versionCode from which the Android app uses Firebase Anonymous Authentication (1.0.2). */
+export const ANONYMOUS_AUTH_MIN_APP_VERSION_CODE = 3;
+
+/**
+ * How the device user signs in, inferred from the app version their device reported:
+ * 'anonymous' (app 1.0.2+), 'email' (app 1.0.1 and earlier) or 'unknown' (no device yet).
+ */
+export function authMethod(user) {
+  const code = user?.device?.appVersionCode;
+  if (typeof code !== 'number') return 'unknown';
+  return code >= ANONYMOUS_AUTH_MIN_APP_VERSION_CODE ? 'anonymous' : 'email';
+}
+
+export const AUTH_METHOD_LABELS = { anonymous: 'Anonymous (app 1.0.2+)', email: 'Email/Password (app ≤ 1.0.1)', unknown: '—' };
 
 export function presenceLabel(user) {
   if (!user.hasDevice) return 'No device';

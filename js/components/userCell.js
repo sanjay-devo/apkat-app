@@ -1,15 +1,15 @@
 import { h } from './dom.js';
 import { initials } from '../lib/format.js';
-import { displayName } from '../lib/model.js';
+import { displayName, contactLine } from '../lib/model.js';
 
 export function avatar(user, { large = false } = {}) {
   return h('span', { class: large ? 'avatar avatar-lg' : 'avatar', 'aria-hidden': 'true' },
-    initials(user.name || user.email, '?'),
+    initials(user.name || user.email || user.phone, '?'),
     user.hasDevice ? h('span', { class: user.online ? 'status-dot is-online' : 'status-dot' }) : null);
 }
 
 /** Avatar + name + secondary line. */
-export function userCell(user, secondary = user.email) {
+export function userCell(user, secondary = contactLine(user)) {
   return h('div', { class: 'user-cell' },
     avatar(user),
     h('div', { class: 'user-cell-text' },

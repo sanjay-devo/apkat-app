@@ -1,7 +1,7 @@
 import { PATHS } from '../services/paths.js';
 import { serverNow } from '../services/connection.js';
 import {
-  normalizeUsers, normalizeRegistry, flattenCommands, flattenLogs, computeOverview, displayName,
+  normalizeUsers, normalizeRegistry, flattenCommands, flattenLogs, computeOverview, displayName, contactLine,
 } from '../lib/model.js';
 import { relativeTime, formatDateTime, humanize } from '../lib/format.js';
 import { h, replace } from '../components/dom.js';
@@ -57,7 +57,7 @@ function render(host, data) {
       ? h('ul', { class: 'list' }, o.recentUsers.map((u) => h('li', null,
         h('a', { class: 'list-item', href: `#/users/${encodeURIComponent(u.uid)}` },
           avatar(u),
-          h('span', { class: 'list-item-main' }, h('span', { class: 'small truncate' }, displayName(u)), h('span', { class: 'caption truncate' }, [u.device.manufacturer, u.device.model].filter(Boolean).join(' ') || u.email)),
+          h('span', { class: 'list-item-main' }, h('span', { class: 'small truncate' }, displayName(u)), h('span', { class: 'caption truncate' }, [u.device.manufacturer, u.device.model].filter(Boolean).join(' ') || contactLine(u))),
           h('span', { class: 'stack-sm', style: { alignItems: 'flex-end', gap: '2px' } }, presenceBadge(u), h('span', { class: 'caption', title: formatDateTime(u.createdAt) }, relativeTime(u.createdAt, now)))))))
       : emptyState({ icon: 'users', title: 'No users registered yet', message: 'Users appear here when the Android app registers a device.' }));
 

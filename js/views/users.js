@@ -37,8 +37,8 @@ export function mount(root, { query }) {
     columns: [
       { key: 'name', label: 'User Name', render: (u) => userCell(u, ''), sortValue: (u) => displayName(u).toLowerCase(), searchValue: (u) => u.name },
       { key: 'uid', label: 'User ID', render: (u) => h('span', { class: 'kbd-id', title: u.uid }, shortId(u.uid, 10)), sortValue: (u) => u.uid },
-      { key: 'email', label: 'Email', render: (u) => u.email },
-      { key: 'phone', label: 'Phone', render: (u) => u.phone },
+      { key: 'email', label: 'Email', render: (u) => u.email || h('span', { class: 'muted', title: 'No email (anonymous sign-in)' }, '—'), searchValue: (u) => u.email },
+      { key: 'phone', label: 'Phone', render: (u) => u.phone || h('span', { class: 'muted' }, '—'), searchValue: (u) => u.phone },
       { key: 'deviceId', label: 'Device ID', render: (u) => (u.device.deviceId ? h('span', { class: 'kbd-id', title: u.device.deviceId }, shortId(u.device.deviceId, 10)) : ''), sortValue: (u) => u.device.deviceId },
       { key: 'model', label: 'Device Model', render: (u) => [u.device.manufacturer, u.device.model].filter(Boolean).join(' '), sortValue: (u) => `${u.device.manufacturer} ${u.device.model}`.trim() },
       { key: 'android', label: 'Android Version', render: (u) => u.device.androidVersion || sdkLabel(u.device.sdkInt), sortValue: (u) => u.device.sdkInt ?? u.device.androidVersion },

@@ -6,6 +6,7 @@ import { cancelCommand } from '../services/commands.js';
 import {
   normalizeUser, normalizeRegistry, activeRegistry, permissionState, isSupportedOnDevice, userCommandsList,
   activeCommandsByPermission, effectiveCommandStatus, flattenLogs, userHistoryList, displayName, registryById,
+  authMethod, AUTH_METHOD_LABELS,
 } from '../lib/model.js';
 import { formatDateTime, relativeTime, formatBytes, formatPercent, sdkLabel, humanize } from '../lib/format.js';
 import { h, replace, copyText } from '../components/dom.js';
@@ -126,6 +127,7 @@ function renderProfile({ user }) {
       ['Name', user.name],
       ['User ID', h('span', { class: 'kbd-id' }, user.uid)],
       ['Email', user.email],
+      ['Sign-in', AUTH_METHOD_LABELS[authMethod(user)]],
       ['Phone', user.phone],
       ['Registered', formatDateTime(user.createdAt)],
       ['Profile updated', formatDateTime(user.updatedAt)],

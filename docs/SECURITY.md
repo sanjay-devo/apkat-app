@@ -5,7 +5,7 @@
 | Actor | How they are identified | What they can do |
 |---|---|---|
 | **Admin** | Firebase Auth user with a **verified email** and `deviceManagement/admins/{uid}/status == "active"` | Read all device-management data. Create and cancel commands. Set per-user feature flags. Manage the registry and settings. Delete user data. Every action is audit-logged. |
-| **Device user** | Firebase Auth user (UID = user key) | Read and write only their own allowed subpaths. Read the registry and public settings. Update the status of their own commands. |
+| **Device user** | Firebase **Anonymous** Auth user from app 1.0.2 (Email/Password before), UID = user key. It has no email, so it can never pass `isAdmin()` | Read and write only their own allowed subpaths. Read the registry and public settings. Update the status of their own commands. |
 | **Anyone else** | (none) | Nothing. The root rule is deny. |
 
 Admin status is decided **only by the Security Rules**. The UI repeats the same check so it can explain a refusal, but it is not trusted. A tampered client gains nothing.
@@ -25,13 +25,15 @@ Admin status is decided **only by the Security Rules**. The UI repeats the same 
 ## Data minimisation
 
 The system collects only what the dashboard shows:
-- Profile (name, email, phone), basic device identity (app-generated device ID, manufacturer, model, Android/app versions), presence.
+- Profile (name; email and phone optional), basic device identity (app-generated device ID, manufacturer, model, Android/app versions), presence.
 - Per-permission **status and consent** only.
 - Optional telemetry (battery level and charging state, storage totals, network type), **only with explicit consent**, and erased when consent is withdrawn.
 
 It **never** collects SMS contents, call logs or recordings, contact lists, notification contents, files, location history, or any credentials. The schema has no fields for them, and the rules reject unknown fields. SMS and Call Logs registry entries are seeded **disabled** because of Google Play's restricted-permission policy.
 
 No passwords or secrets are stored in the database. Authentication is handled entirely by Firebase Auth.
+
+**Anonymous device users (app 1.0.2+).** Anyone who installs the app gets an anonymous Firebase session, exactly as anyone could self-register with Email/Password before, so the rules are unchanged: a device user can only read and write its own `users/{uid}` and `commands/{uid}` subtrees plus the registry and public settings. Admin access still requires Email/Password with a verified email and an active `admins/{uid}` record. Clearing app data creates a new UID; stale anonymous records can be deleted from the dashboard, and unused anonymous Auth accounts can be cleaned up in the Firebase console.
 
 ## Client hardening
 
