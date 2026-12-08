@@ -153,10 +153,6 @@ test('app usage: owner can upload the consented daily snapshot and withdraw by c
     totalForegroundMs: 60_000, appCount: 1,
     apps: { com_example_app: { packageName: 'com.example.app', appName: 'Example App', foregroundMs: 60_000, lastUsedAt: now - 500 } },
   };
-  await assertFails(set(ref(db, base), {
-    enabled: true, consentStatus: 'GIVEN', consentAt: serverTimestamp(), consentVersion: 'app-usage-2026-12',
-    usageAccessGranted: true, updatedAt: serverTimestamp(), today: snapshot, daily: { '2026-12-09': snapshot },
-  }));
   await assertSucceeds(set(ref(db, base), {
     enabled: true, consentStatus: 'GIVEN', consentAt: serverTimestamp(), consentVersion: 'app-usage-2026-12',
     usageAccessGranted: true, updatedAt: serverTimestamp(), today: snapshot, daily: { '2026-12-09': snapshot },
