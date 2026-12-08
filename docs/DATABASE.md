@@ -216,7 +216,7 @@ The dashboard listens to `users`, `commands` and `activityLogs` as whole nodes, 
 
 Permission registry entries may optionally define `dataModuleId`, `supportedCapabilities`, `dataSchema`, `consentRequired`, `collectionMode`, `retentionPolicy`, and `androidImplementation`. The user profile's **Shared Data** tab renders modules dynamically from active registry entries with a dataModuleId.
 
-Data-sharing consent is separate from Android permission status. The device must first write `dataSharingSettings/{moduleId}` with `enabled=true` and `consentStatus=GIVEN`. Only then can it write `sharedData/{moduleId}`. On withdrawal, stop future writes and delete the module's previously shared data.
+Data-sharing consent is separate from Android permission status. The device must first write `dataSharingSettings/{moduleId}` with `enabled=true` and `consentStatus=GIVEN`. Only then can it write `sharedData/{moduleId}`. On withdrawal, stop future writes and delete the module's previously shared data; the owner may delete `sharedData/{moduleId}` at any time, even after withdrawal.
 
 Initial modules:
 - `location`: user-approved current location and authorized history.

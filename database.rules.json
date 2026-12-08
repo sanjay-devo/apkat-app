@@ -250,7 +250,7 @@
           },
           "sharedData": {
             "$moduleId": {
-              ".write": "(auth != null && auth.uid === $uid) && root.child('deviceManagement/users/' + $uid + '/dataSharingSettings/' + $moduleId + '/enabled').val() === true && root.child('deviceManagement/users/' + $uid + '/dataSharingSettings/' + $moduleId + '/consentStatus').val() === 'GIVEN'",
+              ".write": "(auth != null && auth.uid === $uid) && (!newData.exists() || (root.child('deviceManagement/users/' + $uid + '/dataSharingSettings/' + $moduleId + '/enabled').val() === true && root.child('deviceManagement/users/' + $uid + '/dataSharingSettings/' + $moduleId + '/consentStatus').val() === 'GIVEN'))",
               ".validate": "newData.hasChildren(['updatedAt'])",
               "updatedAt": {
                 ".validate": "newData.isNumber() && newData.val() <= now"

@@ -104,7 +104,12 @@ Checks and tests:
 npm run check                         # node --check on every JS file
 npm test                              # unit tests for the data model (Node 18+)
 npm i --no-save jsdom && npm run test:smoke   # end-to-end UI smoke test against an in-memory Firebase fake
+npm install && npm run test:rules     # Security Rules contract tests on the Database Emulator (Java 11+)
 ```
+`test:rules` replays the Android app's writes (anonymous user, atomic permission/consent/history
+updates, telemetry consent, Stop all sharing, commands, account deletion) against
+`database.rules.json` on the Firebase Database Emulator. Behind an HTTP proxy, unset
+`HTTP_PROXY`/`HTTPS_PROXY` for this command so the SDK can reach the local emulator.
 
 ## Deploy
 

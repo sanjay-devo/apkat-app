@@ -155,12 +155,18 @@ suspend fun reportPermission(uid: String, permissionId: String, status: DeviceSt
 Telemetry is optional and must be opt-in, through a clear in-app screen.
 
 ```kotlin
-suspend fun setTelemetryConsent(uid: String, granted: Boolean) {
+// One atomic multi-location update (app 1.0.3): consent, its history entry and, on withdrawal,
+// the telemetry erasure succeed or fail together.
+suspend fun setTelemetryConsent(uid: String, granted: Boolean, previous: String /* NOT_ASKED|GIVEN|WITHDRAWN */) {
     val user = Db.user(uid)
-    user.child("consent/telemetry").setValue(mapOf("granted" to granted, "updatedAt" to ServerValue.TIMESTAMP)).await()
-    user.child("history").push().setValue(mapOf("type" to "TELEMETRY_CONSENT_CHANGE",
-        "from" to if (granted) "WITHDRAWN" else "GIVEN", "to" to if (granted) "GIVEN" else "WITHDRAWN", "at" to ServerValue.TIMESTAMP)).await()
-    if (!granted) user.child("telemetry").removeValue().await()     // erase on withdrawal
+    val key = user.child("history").push().key!!
+    val update = mutableMapOf<String, Any?>(
+        "consent/telemetry" to mapOf("granted" to granted, "updatedAt" to ServerValue.TIMESTAMP),
+        "history/$key" to mapOf("type" to "TELEMETRY_CONSENT_CHANGE", "from" to previous,
+            "to" to if (granted) "GIVEN" else "WITHDRAWN", "at" to ServerValue.TIMESTAMP),
+    )
+    if (!granted) update["telemetry"] = null                          // erase on withdrawal
+    user.updateChildren(update).await()
 }
 
 suspend fun reportTelemetry(uid: String) {                            // e.g. WorkManager, every 15–60 min
@@ -172,7 +178,7 @@ suspend fun reportTelemetry(uid: String) {                            // e.g. Wo
     )).await()
 }
 ```
-The rules reject telemetry writes unless `consent/telemetry/granted` is already `true`, so write consent first, in a separate call.
+The rules reject telemetry writes unless `consent/telemetry/granted` is already `true` before the write, so upload telemetry in a separate call after the consent update (a withdrawal can delete it in the same update, as above). Decide on the consent value read from the server, not a cached one, so "Stop all sharing" never leaves consent granted.
 
 ## 7. Listening to commands
 
@@ -236,7 +242,7 @@ Call `saveToken(FirebaseMessaging.getInstance().token.await())` after registrati
 ## 10. Minimum version and account deletion
 
 - Read `systemSettings/public/minAppVersionCode`. If `BuildConfig.VERSION_CODE` is lower, block usage and ask the user to update.
-- **In-app account deletion** (a Play requirement): the rules let the signed-in user delete `users/{uid}` and `commands/{uid}`. After that, call `FirebaseAuth.getInstance().currentUser?.delete()` and sign in anonymously again for a fresh start.
+- **In-app account deletion** (a Play requirement): the rules let the signed-in user delete `users/{uid}` and `commands/{uid}`. Delete both in one atomic multi-location update on the root (app 1.0.3): `db.getReference(ROOT).updateChildren(mapOf("users/$uid" to null, "commands/$uid" to null))`, after cancelling the presence `onDisconnect`. After that, call `FirebaseAuth.getInstance().currentUser?.delete()` and sign in anonymously again for a fresh start.
 
 ## 11. Checklist
 
@@ -268,4 +274,4 @@ Initial modules:
 - `usage_summary`: aggregate usage summaries explicitly enabled by the user.
 - `shared_files`: metadata for user-selected files, not unrestricted filesystem contents.
 
-On consent withdrawal, immediately stop module sync and delete previously shared records. SMS bodies, call logs, notification contents, recordings and arbitrary file contents must never be uploaded. Use keyed records, not unbounded arrays.
+On consent withdrawal, immediately stop module sync and delete previously shared records. From the 1.0.3 rules the owner may delete `sharedData/{moduleId}` at any time, even after consent was withdrawn (uploads still require `enabled=true` and `GIVEN`). SMS bodies, call logs, notification contents, recordings and arbitrary file contents must never be uploaded. Use keyed records, not unbounded arrays.
