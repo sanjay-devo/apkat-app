@@ -15,6 +15,23 @@ This is the exact contract the future Android app must follow so that it works w
 > After a timeout, the app must reconcile by observing or reading the target state before offering
 > a retry; never blindly repeat a non-idempotent history append.
 
+### Non-blocking UI write contract (Android 1.0.5 source changes)
+
+- Terms acceptance, first profile creation/profile edits and direct user consent actions are queued
+  through Realtime Database immediately; their screens must not wait for the server acknowledgement.
+- Show **Saved on this device · syncing** while the write is pending. Show **Synced** only after the
+  Firebase Task succeeds.
+- Keep the Realtime Database connection online while a queued write is awaiting completion. A
+  lifecycle background transition must not call goOffline() while a tracked write is in flight.
+- Surface asynchronous Security Rules/authentication failures. On rejection, restore the relevant
+  gate/state and let the user correct or retry; do not silently label the write as server-saved.
+- Keep server-acknowledged writes for background sync/reconciliation where the caller must know the
+  operation committed before reporting a successful sync pass.
+- Profile creation writes immutable profile/createdAt once. Profile edits update only mutable
+  profile leaves and never overwrite createdAt.
+- Multi-location permission state + history updates remain atomic and must pass the deployed rules.
+
+
 ## 0. Dependencies
 
 ```kotlin
