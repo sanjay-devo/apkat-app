@@ -1,6 +1,6 @@
 import { PATHS } from '../services/paths.js';
 import { deleteUserData } from '../services/users.js';
-import { normalizeUsers, normalizeRegistry, displayName, presenceLabel } from '../lib/model.js';
+import { normalizeUsers, displayName, presenceLabel } from '../lib/model.js';
 import { formatDate, formatDateTime, relativeTime, shortId, sdkLabel } from '../lib/format.js';
 import { h } from '../components/dom.js';
 import { pageHeader, iconButton, button } from '../components/controls.js';
@@ -10,14 +10,12 @@ import { userCell } from '../components/userCell.js';
 import { confirmDialog } from '../components/modal.js';
 import { checkboxControl } from '../components/form.js';
 import { toastSuccess } from '../components/toast.js';
-import { openRequestDialog } from '../components/requestDialog.js';
 import { liveTable } from './shared.js';
 
 const uniqueSorted = (values) => [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 
 export function mount(root, { query }) {
   let users = [];
-  let registry = [];
 
   const table = createTable({
     caption: 'Registered users and devices',
@@ -48,7 +46,6 @@ export function mount(root, { query }) {
       { key: 'createdAt', label: 'Registered', render: (u) => formatDate(u.createdAt), sortValue: (u) => u.createdAt, searchValue: () => '' },
       { key: 'actions', label: '', sortable: false, className: 'cell-actions', searchValue: () => '',
         render: (u) => h('span', null,
-          iconButton('send', `Send request to ${displayName(u)}`, { disabled: !u.hasDevice, onClick: () => openRequestDialog({ users, registry, uid: u.uid }) }),
           iconButton('chevron-right', `Open ${displayName(u)}`, { onClick: () => { window.location.hash = `#/users/${encodeURIComponent(u.uid)}`; } }),
           iconButton('trash', `Delete data for ${displayName(u)}`, { danger: true, onClick: () => confirmDeleteUser(u) })) },
     ],
@@ -58,13 +55,11 @@ export function mount(root, { query }) {
     pageHeader({
       title: 'Users & Devices',
       subtitle: 'Everyone registered through the Android app, with their device details and live presence.',
-      actions: [button('New request', { variant: 'primary', iconName: 'send', onClick: () => openRequestDialog({ users, registry }) })],
     }),
     table.el);
 
-  return liveTable(table, { users: PATHS.users(), registry: PATHS.registry() }, (data) => {
+  return liveTable(table, { users: PATHS.users() }, (data) => {
     users = normalizeUsers(data.users);
-    registry = normalizeRegistry(data.registry);
     table.setRows(users);
   });
 }
@@ -74,7 +69,7 @@ export function confirmDeleteUser(user, { onDone } = {}) {
   const logs = checkboxControl({ label: 'Also delete this user’s admin audit-log entries' });
   return confirmDialog({
     title: `Delete data for ${displayName(user)}?`,
-    message: 'This permanently deletes the user’s profile, device record, permission states, consent, telemetry, history and all requests. The Android app will need to register again. This cannot be undone.',
+    message: 'This permanently deletes the user’s profile, device record, permission states, consent, telemetry and history. The Android app will need to register again. This cannot be undone.',
     extra: logs,
     confirmLabel: 'Delete data',
     requireText: 'DELETE',
