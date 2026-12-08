@@ -27,14 +27,13 @@ export function setFeatureEnabled(uid, entry, enabled) {
 
 /**
  * Deletes everything stored for a user: profile, device, permission states,
- * consent, telemetry, history and commands. Optionally their audit-log scope.
+ * consent, telemetry and history. Optionally their audit-log scope.
  * The deletion itself is recorded in the system audit log (UID only, no PII).
  * The Firebase Authentication account is not removed here (that needs the Admin SDK).
  */
 export function deleteUserData(uid, { includeLogs = false } = {}) {
   const changes = {
     [rel(PATHS.user(uid))]: null,
-    [rel(PATHS.userCommands(uid))]: null,
   };
   if (includeLogs) changes[rel(PATHS.userLogs(uid))] = null;
   Object.assign(changes, logChange(LOG_ACTIONS.USER_DATA_DELETED, {
