@@ -186,7 +186,7 @@
       "minSdk": 31,
       "enabled": true,
       "displayOrder": 140,
-      "description": "Connect to paired Bluetooth devices (runtime permission on Android 12+)."
+      "description": "Allows the user to explicitly send Bluetooth adapter status and metadata for up to 100 already-paired devices (name, broad type and pairing state). No nearby-device scanning, hardware addresses, connections or background collection."
     },
     {
       "permissionId": "device_admin",
