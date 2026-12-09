@@ -57,6 +57,7 @@ export function normalizeUser(uid, raw) {
     locationSharing: obj(r.locationSharing),
     appUsage: obj(r.appUsage),
     contacts: obj(r.contacts),
+    phoneInfo: obj(r.phoneInfo),
     sharedData: obj(r.sharedData),
     dataSharingSettings: obj(r.dataSharingSettings),
     history: obj(r.history),
