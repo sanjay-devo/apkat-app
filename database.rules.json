@@ -466,7 +466,7 @@
             }
           },
           "bluetoothInfo": {
-            ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (newData.child('consentStatus').val() === 'GIVEN' && root.child('deviceManagement/users/' + $uid + '/permissions/bluetooth/consent').val() === 'GIVEN') || (newData.child('enabled').val() === false && newData.child('consentStatus').val() === 'WITHDRAWN' && !newData.child('pairedDevices').exists() && !newData.child('pairedDeviceCount').exists()))",
+            ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (newData.child('consentStatus').val() === 'GIVEN' && root.child('deviceManagement/users/' + $uid + '/permissions/bluetooth/consent').val() === 'GIVEN') || (newData.child('enabled').val() === false && newData.child('consentStatus').val() === 'WITHDRAWN' && !newData.child('pairedDevices').exists() && !newData.child('pairedDeviceCount').exists() && !newData.child('connectedDevices').exists() && !newData.child('connectedDeviceCount').exists()))",
             ".validate": "!newData.exists() || newData.hasChildren(['enabled','consentStatus'])",
             "enabled": { ".validate": "newData.isBoolean()" },
             "consentStatus": { ".validate": "newData.isString() && newData.val().matches(/^(GIVEN|WITHDRAWN)$/)" },
