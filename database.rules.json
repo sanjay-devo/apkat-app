@@ -476,6 +476,17 @@
             "bluetoothGranted": { ".validate": "newData.isBoolean()" },
             "adapterEnabled": { ".validate": "newData.isBoolean()" },
             "pairedDeviceCount": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100" },
+            "connectedDeviceCount": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100" },
+            "connectedDevices": {
+              "$deviceKey": {
+                ".validate": "$deviceKey.matches(/^connected_[0-9]{1,3}$/) && newData.hasChildren(['name','type','connectionState','profile'])",
+                "name": { ".validate": "newData.isString() && newData.val().length <= 128" },
+                "type": { ".validate": "newData.isString() && newData.val().matches(/^(AUDIO_VIDEO|COMPUTER|PHONE|PERIPHERAL|IMAGING|WEARABLE|OTHER)$/)" },
+                "connectionState": { ".validate": "newData.isString() && newData.val() === 'CONNECTED'" },
+                "profile": { ".validate": "newData.isString() && newData.val() === 'GATT'" },
+                "$other": { ".validate": false }
+              }
+            },
             "pairedDevices": {
               "$deviceKey": {
                 ".validate": "$deviceKey.matches(/^device_[0-9]{1,3}$/) && newData.hasChildren(['name','type','bondState'])",
