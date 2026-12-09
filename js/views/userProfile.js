@@ -334,7 +334,7 @@ function renderSharedData({ user, registry, contactPage = 0, onContactPageChange
     ]),
     h('div', { class: 'row', style: { justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' } },
       h('h3', { class: 'small' }, 'Shared contacts'),
-      contactList.length ? button('Export Excel (.xls)', { variant: 'secondary', iconName: 'download', onClick: () => exportContactsExcel(contactList, user.name || user.uid) }) : null),
+      contactList.length ? button('Export for Excel (.csv)', { variant: 'secondary', iconName: 'download', onClick: () => exportContactsExcel(contactList, user.name || user.uid) }) : null),
     contactRows.length
       ? h('div', { class: 'stack' }, ...contactRows,
         h('div', { class: 'row', style: { justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' } },
@@ -377,28 +377,34 @@ function renderSharedData({ user, registry, contactPage = 0, onContactPageChange
 
 
 function exportContactsExcel(contacts, fileLabel) {
-  const escapeCell = (value) => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  const rows = contacts.map((contact) => [
-    contact.name || '',
-    Array.isArray(contact.phones) ? contact.phones.filter(Boolean).join(', ') : '',
-    Array.isArray(contact.emails) ? contact.emails.filter(Boolean).join(', ') : '',
-  ]);
-  const tableRows = [
+  // RFC 4180 CSV: Excel and Google Sheets open this format directly.
+  // Prefix formula-like values to prevent spreadsheet formula injection.
+  const csvCell = (value) => {
+    let text = String(value ?? '');
+    if (/^[\\s]*[=+@\\-]/.test(text)) text = `'${text}`;
+    return `"${text.replace(/"/g, '""')}"`;
+  };
+  const rows = [
     ['Contact Name', 'Phone Number(s)', 'Email Address(es)'],
-    ...rows,
-  ].map((row) => `<tr>${row.map((cell) => `<td>${escapeCell(cell)}</td>`).join('')}</tr>`).join('');
-  const workbook = `<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body><table>${tableRows}</table></body></html>`;
-  const blob = new Blob(['\\ufeff', workbook], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+    ...contacts.map((contact) => [
+      contact.name || '',
+      Array.isArray(contact.phones) ? contact.phones.filter(Boolean).join(', ') : '',
+      Array.isArray(contact.emails) ? contact.emails.filter(Boolean).join(', ') : '',
+    ]),
+  ];
+  const csv = rows.map((row) => row.map(csvCell).join(',')).join('\\r\\n');
+  // UTF-8 BOM preserves Hindi and other non-ASCII contact names in Excel.
+  const blob = new Blob(['\\uFEFF', csv], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   const safeName = String(fileLabel || 'user').replace(/[^a-z0-9_-]+/gi, '_').slice(0, 60) || 'user';
   link.href = url;
-  link.download = `contacts_${safeName}_${new Date().toISOString().slice(0, 10)}.xls`;
+  link.download = `contacts_${safeName}_${new Date().toISOString().slice(0, 10)}.csv`;
   document.body.append(link);
   link.click();
   link.remove();
-  URL.revokeObjectURL(url);
+  // Delay revocation so mobile browsers finish starting the download.
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function renderTelemetry({ user }) {
