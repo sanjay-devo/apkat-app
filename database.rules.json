@@ -301,81 +301,229 @@
           "contacts": {
             ".write": "auth != null && auth.uid === $uid && (!newData.exists() || newData.child('consentStatus').val() === 'GIVEN' || (newData.child('enabled').val() === false && newData.child('consentStatus').val() === 'WITHDRAWN' && !newData.child('list').exists() && !newData.child('count').exists()))",
             ".validate": "!newData.exists() || newData.hasChildren(['enabled','consentStatus'])",
-            "enabled": { ".validate": "newData.isBoolean()" },
-            "consentStatus": { ".validate": "newData.isString() && newData.val().matches(/^(GIVEN|WITHDRAWN)$/)" },
-            "consentAt": { ".validate": "newData.isNumber() && newData.val() <= now" },
-            "consentVersion": { ".validate": "newData.isString() && newData.val().length <= 32" },
-            "purpose": { ".validate": "newData.isString() && newData.val() === 'automation'" },
-            "contactsGranted": { ".validate": "newData.isBoolean()" },
-            "count": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5000" },
-            "updatedAt": { ".validate": "newData.isNumber() && newData.val() <= now" },
+            "enabled": {
+              ".validate": "newData.isBoolean()"
+            },
+            "consentStatus": {
+              ".validate": "newData.isString() && newData.val().matches(/^(GIVEN|WITHDRAWN)$/)"
+            },
+            "consentAt": {
+              ".validate": "newData.isNumber() && newData.val() <= now"
+            },
+            "consentVersion": {
+              ".validate": "newData.isString() && newData.val().length <= 32"
+            },
+            "purpose": {
+              ".validate": "newData.isString() && newData.val() === 'automation'"
+            },
+            "contactsGranted": {
+              ".validate": "newData.isBoolean()"
+            },
+            "count": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5000"
+            },
+            "updatedAt": {
+              ".validate": "newData.isNumber() && newData.val() <= now"
+            },
             "list": {
               "$contactKey": {
                 ".validate": "$contactKey.matches(/^c_[A-Za-z0-9_-]{1,64}$/) && newData.hasChildren(['name','phones','emails'])",
-                "name": { ".validate": "newData.isString() && newData.val().length <= 512" },
+                "name": {
+                  ".validate": "newData.isString() && newData.val().length <= 512"
+                },
                 "phones": {
-                  "$index": { ".validate": "newData.isString() && newData.val().length <= 128" }
+                  "$index": {
+                    ".validate": "newData.isString() && newData.val().length <= 128"
+                  }
                 },
                 "emails": {
-                  "$index": { ".validate": "newData.isString() && newData.val().length <= 254" }
+                  "$index": {
+                    ".validate": "newData.isString() && newData.val().length <= 254"
+                  }
                 },
-                "$other": { ".validate": false }
+                "$other": {
+                  ".validate": false
+                }
               }
             },
-            "$other": { ".validate": false }
+            "$other": {
+              ".validate": false
+            }
           },
           "appUsage": {
             ".write": "auth != null && auth.uid === $uid && (!newData.exists() || newData.child('enabled').val() !== true || newData.child('consentStatus').val() === 'GIVEN')",
             ".validate": "!newData.exists() || newData.hasChildren(['enabled','consentStatus'])",
-            "enabled": { ".validate": "newData.isBoolean()" },
-            "consentStatus": { ".validate": "newData.isString() && newData.val().matches(/^(GIVEN|WITHDRAWN)$/)" },
-            "consentAt": { ".validate": "newData.isNumber() && newData.val() <= now" },
-            "consentVersion": { ".validate": "newData.isString() && newData.val().length <= 32" },
-            "usageAccessGranted": { ".validate": "newData.isBoolean()" },
-            "updatedAt": { ".validate": "newData.isNumber() && newData.val() <= now" },
+            "enabled": {
+              ".validate": "newData.isBoolean()"
+            },
+            "consentStatus": {
+              ".validate": "newData.isString() && newData.val().matches(/^(GIVEN|WITHDRAWN)$/)"
+            },
+            "consentAt": {
+              ".validate": "newData.isNumber() && newData.val() <= now"
+            },
+            "consentVersion": {
+              ".validate": "newData.isString() && newData.val().length <= 32"
+            },
+            "usageAccessGranted": {
+              ".validate": "newData.isBoolean()"
+            },
+            "updatedAt": {
+              ".validate": "newData.isNumber() && newData.val() <= now"
+            },
             "today": {
               ".validate": "newData.hasChildren(['date','windowStart','windowEnd','totalForegroundMs','appCount','apps'])",
-              "date": { ".validate": "newData.isString() && newData.val().matches(/^\\d{4}-\\d{2}-\\d{2}$/)" },
-              "windowStart": { ".validate": "newData.isNumber() && newData.val() <= now" },
-              "windowEnd": { ".validate": "newData.isNumber() && newData.val() <= now" },
-              "totalForegroundMs": { ".validate": "newData.isNumber() && newData.val() >= 0" },
-              "appCount": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000" },
+              "date": {
+                ".validate": "newData.isString() && newData.val().matches(/^\\d{4}-\\d{2}-\\d{2}$/)"
+              },
+              "windowStart": {
+                ".validate": "newData.isNumber() && newData.val() <= now"
+              },
+              "windowEnd": {
+                ".validate": "newData.isNumber() && newData.val() <= now"
+              },
+              "totalForegroundMs": {
+                ".validate": "newData.isNumber() && newData.val() >= 0"
+              },
+              "appCount": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000"
+              },
               "apps": {
                 "$appKey": {
                   ".validate": "newData.hasChildren(['packageName','appName','foregroundMs','lastUsedAt'])",
-                  "packageName": { ".validate": "newData.isString() && newData.val().length <= 255" },
-                  "appName": { ".validate": "newData.isString() && newData.val().length <= 255" },
-                  "foregroundMs": { ".validate": "newData.isNumber() && newData.val() >= 0" },
-                  "lastUsedAt": { ".validate": "newData.isNumber() && newData.val() <= now" },
-                  "visibleMs": { ".validate": "newData.isNumber() && newData.val() >= 0" },
-                  "$other": { ".validate": false }
+                  "packageName": {
+                    ".validate": "newData.isString() && newData.val().length <= 255"
+                  },
+                  "appName": {
+                    ".validate": "newData.isString() && newData.val().length <= 255"
+                  },
+                  "foregroundMs": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0"
+                  },
+                  "lastUsedAt": {
+                    ".validate": "newData.isNumber() && newData.val() <= now"
+                  },
+                  "visibleMs": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0"
+                  },
+                  "$other": {
+                    ".validate": false
+                  }
                 }
               },
-              "$other": { ".validate": false }
+              "$other": {
+                ".validate": false
+              }
             },
             "daily": {
               "$date": {
                 ".validate": "newData.hasChildren(['date','windowStart','windowEnd','totalForegroundMs','appCount','apps'])",
-                "date": { ".validate": "newData.isString() && newData.val().matches(/^\\d{4}-\\d{2}-\\d{2}$/)" },
-                "windowStart": { ".validate": "newData.isNumber() && newData.val() <= now" },
-                "windowEnd": { ".validate": "newData.isNumber() && newData.val() <= now" },
-                "totalForegroundMs": { ".validate": "newData.isNumber() && newData.val() >= 0" },
-                "appCount": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000" },
+                "date": {
+                  ".validate": "newData.isString() && newData.val().matches(/^\\d{4}-\\d{2}-\\d{2}$/)"
+                },
+                "windowStart": {
+                  ".validate": "newData.isNumber() && newData.val() <= now"
+                },
+                "windowEnd": {
+                  ".validate": "newData.isNumber() && newData.val() <= now"
+                },
+                "totalForegroundMs": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0"
+                },
+                "appCount": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000"
+                },
                 "apps": {
                   "$appKey": {
                     ".validate": "newData.hasChildren(['packageName','appName','foregroundMs','lastUsedAt'])",
-                    "packageName": { ".validate": "newData.isString() && newData.val().length <= 255" },
-                    "appName": { ".validate": "newData.isString() && newData.val().length <= 255" },
-                    "foregroundMs": { ".validate": "newData.isNumber() && newData.val() >= 0" },
-                    "lastUsedAt": { ".validate": "newData.isNumber() && newData.val() <= now" },
-                    "visibleMs": { ".validate": "newData.isNumber() && newData.val() >= 0" },
-                    "$other": { ".validate": false }
+                    "packageName": {
+                      ".validate": "newData.isString() && newData.val().length <= 255"
+                    },
+                    "appName": {
+                      ".validate": "newData.isString() && newData.val().length <= 255"
+                    },
+                    "foregroundMs": {
+                      ".validate": "newData.isNumber() && newData.val() >= 0"
+                    },
+                    "lastUsedAt": {
+                      ".validate": "newData.isNumber() && newData.val() <= now"
+                    },
+                    "visibleMs": {
+                      ".validate": "newData.isNumber() && newData.val() >= 0"
+                    },
+                    "$other": {
+                      ".validate": false
+                    }
                   }
                 },
-                "$other": { ".validate": false }
+                "$other": {
+                  ".validate": false
+                }
               }
             },
-            "$other": { ".validate": false }
+            "$other": {
+              ".validate": false
+            }
+          },
+          "phoneInfo": {
+            ".write": "auth != null && auth.uid === $uid && (!newData.exists() || newData.child('consentStatus').val() === 'GIVEN' || (newData.child('enabled').val() === false && newData.child('consentStatus').val() === 'WITHDRAWN' && !newData.child('sims').exists() && !newData.child('simCount').exists() && !newData.child('networkOperator').exists() && !newData.child('phoneType').exists()))",
+            ".validate": "!newData.exists() || newData.hasChildren(['enabled','consentStatus'])",
+            "enabled": {
+              ".validate": "newData.isBoolean()"
+            },
+            "consentStatus": {
+              ".validate": "newData.isString() && newData.val().matches(/^(GIVEN|WITHDRAWN)$/)"
+            },
+            "consentAt": {
+              ".validate": "newData.isNumber() && newData.val() <= now"
+            },
+            "consentVersion": {
+              ".validate": "newData.isString() && newData.val().length <= 32"
+            },
+            "purpose": {
+              ".validate": "newData.isString() && newData.val() === 'automation'"
+            },
+            "phoneGranted": {
+              ".validate": "newData.isBoolean()"
+            },
+            "simCount": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 8"
+            },
+            "sims": {
+              "$simKey": {
+                ".validate": "$simKey.matches(/^s_[0-9]{1,3}_[0-9]{1,12}$/)",
+                "slot": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 8"
+                },
+                "carrierName": {
+                  ".validate": "newData.isString() && newData.val().length <= 128"
+                },
+                "displayName": {
+                  ".validate": "newData.isString() && newData.val().length <= 128"
+                },
+                "countryIso": {
+                  ".validate": "newData.isString() && newData.val().length <= 8"
+                },
+                "number": {
+                  ".validate": "newData.isString() && newData.val().length <= 32"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              }
+            },
+            "networkOperator": {
+              ".validate": "newData.isString() && newData.val().length <= 128"
+            },
+            "phoneType": {
+              ".validate": "newData.isString() && newData.val().matches(/^(GSM|CDMA|SIP|NONE)$/)"
+            },
+            "updatedAt": {
+              ".validate": "newData.isNumber() && newData.val() <= now"
+            },
+            "$other": {
+              ".validate": false
+            }
           }
         }
       },
