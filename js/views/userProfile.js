@@ -413,7 +413,7 @@ function renderSharedData({ user, registry, contactPage = 0, onContactPageChange
       dl([
         ['Type', humanize(device.type || 'OTHER')],
         ['Connection', 'Connected'],
-        ['Profile', device.profile || 'GATT'],
+        ['Profiles', device.profiles || 'Unknown'],
       ]))
   ));
   const pairedRows = bluetoothDevices.slice(0, 100).map((device, index) => (
@@ -434,18 +434,18 @@ function renderSharedData({ user, registry, contactPage = 0, onContactPageChange
       ['Sharing consent', humanize(bluetoothPermission.consent)],
       ['Bluetooth adapter', bluetooth.adapterEnabled === true ? 'ON' : bluetooth.adapterEnabled === false ? 'OFF' : 'Not reported'],
       ['Paired devices', bluetoothActive ? (typeof bluetooth.pairedDeviceCount === 'number' ? bluetooth.pairedDeviceCount : bluetoothDevices.length) : '—'],
-      ['Currently connected (GATT)', bluetoothActive ? (typeof bluetooth.connectedDeviceCount === 'number' ? bluetooth.connectedDeviceCount : connectedBluetoothDevices.length) : '—'],
+      ['Currently connected', bluetoothActive ? (typeof bluetooth.connectedDeviceCount === 'number' ? bluetooth.connectedDeviceCount : connectedBluetoothDevices.length) : '—'],
       ['Last sync', bluetooth.updatedAt ? `${relativeTime(bluetooth.updatedAt, serverNow())} · ${formatDateTime(bluetooth.updatedAt)}` : 'No Bluetooth data received'],
       ['Consent time', bluetooth.consentAt ? formatDateTime(bluetooth.consentAt) : '—'],
       ['Consent version', bluetooth.consentVersion || '—'],
     ]),
     connectedRows.length
       ? h('div', { class: 'stack' }, h('h3', { class: 'small' }, 'Currently connected devices'), ...connectedRows)
-      : emptyState({ icon: 'bluetooth', title: 'No connected devices reported', message: bluetoothActive ? 'No connected Bluetooth GATT devices were reported in the latest refresh.' : 'Sharing is stopped; connected-device data is not available.' }),
+      : emptyState({ icon: 'bluetooth', title: 'No connected devices reported', message: bluetoothActive ? 'No connected Bluetooth devices were reported in the latest refresh.' : 'Sharing is stopped; connected-device data is not available.' }),
     pairedRows.length
       ? h('div', { class: 'stack' }, h('h3', { class: 'small' }, 'Paired devices'), ...pairedRows)
       : emptyState({ icon: 'bluetooth', title: 'No paired devices received', message: bluetoothActive ? 'The device sent an empty paired-device list, or Bluetooth was off.' : 'The user has not sent Bluetooth data or has withdrawn consent.' }),
-    h('p', { class: 'caption' }, "User-consented sync refreshes about every 5 seconds while the visible foreground service runs. Paired-device inventory includes up to 100 paired devices. Connected-device reporting currently uses Android's GATT connected-device API; classic Bluetooth profile connections (such as some audio devices) may not be exposed by this API and therefore may not appear. No nearby-device scanning, hardware addresses, connection attempts, audio, messages or files are collected. The dashboard updates from Firebase changes as new snapshots arrive. The user can withdraw sharing to stop sync and request deletion.")
+    h('p', { class: 'caption' }, "User-consented sync refreshes about every 5 seconds while the visible foreground service runs. Paired-device inventory includes up to 100 paired devices. Connected-device reporting checks Android's available A2DP, HEADSET, GATT, HID_HOST, PAN, MAP, PBAP_CLIENT, HEARING_AID and LE_AUDIO profile APIs (where supported by the Android version and device). No nearby-device scanning, hardware addresses, connection attempts, audio, messages or files are collected. The dashboard updates from Firebase changes as new snapshots arrive. The user can withdraw sharing to stop sync and request deletion.")
   ));
   return h('div', { class: 'stack' },
     locationCard,
