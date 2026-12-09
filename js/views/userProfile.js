@@ -403,13 +403,16 @@ function renderSharedData({ user, registry, contactPage = 0, onContactPageChange
   const bluetoothDevices = Object.values(bluetooth.pairedDevices || {})
     .filter((device) => device && typeof device === 'object');
   const bluetoothGiven = bluetooth.consentStatus === 'GIVEN';
-  const bluetoothActive = bluetooth.enabled === true && bluetoothGiven;
+  const bluetoothPermission = permissionState(user, 'bluetooth');
+  const bluetoothActive = bluetooth.enabled === true && bluetoothGiven && bluetoothPermission.consent === 'GIVEN';
   const bluetoothCard = card('Bluetooth devices', h('div', { class: 'stack' },
     h('div', { class: 'chip-row' },
       badge(bluetoothActive ? 'Data received' : 'Sharing stopped', bluetoothActive ? 'success' : 'neutral'),
       badge(bluetooth.consentStatus === 'WITHDRAWN' ? 'Consent withdrawn' : bluetoothGiven ? 'Consent given' : 'Opt-in needed', 'neutral')),
     dl([
-      ['Bluetooth permission', bluetooth.bluetoothGranted === true ? 'Allowed' : bluetooth.bluetoothGranted === false ? 'Not allowed' : 'Not reported'],
+      ['Android permission status', bluetoothPermission.reported ? humanize(bluetoothPermission.deviceStatus) : 'Not reported'],
+      ['Bluetooth Connect access', bluetooth.bluetoothGranted === true ? 'Allowed' : bluetooth.bluetoothGranted === false ? 'Not allowed' : 'Not reported'],
+      ['Sharing consent', humanize(bluetoothPermission.consent)],
       ['Bluetooth adapter', bluetooth.adapterEnabled === true ? 'ON' : bluetooth.adapterEnabled === false ? 'OFF' : 'Not reported'],
       ['Paired devices', typeof bluetooth.pairedDeviceCount === 'number' ? bluetooth.pairedDeviceCount : bluetoothDevices.length],
       ['Last sync', bluetooth.updatedAt ? `${relativeTime(bluetooth.updatedAt, serverNow())} · ${formatDateTime(bluetooth.updatedAt)}` : 'No Bluetooth data received'],
@@ -423,7 +426,7 @@ function renderSharedData({ user, registry, contactPage = 0, onContactPageChange
           h('strong', { class: 'small' }, device.name || `Paired device ${index + 1}`),
           dl([['Type', humanize(device.type || 'OTHER')], ['Pairing state', humanize(device.bondState || 'UNKNOWN')]]))))
       : emptyState({ icon: 'bluetooth', title: 'No paired devices received', message: bluetoothActive ? 'The device sent an empty paired-device list, or Bluetooth was off.' : 'The user has not sent Bluetooth data or has withdrawn consent.' }),
-    h('p', { class: 'caption' }, 'One-time user-initiated upload of paired-device names, broad types and pairing states. No nearby-device scanning, hardware addresses, connection attempts, audio, messages or files are collected. The user can withdraw sharing to delete this data.')
+    h('p', { class: 'caption' }, 'User-consented recurring sync (about once per second while the visible foreground service runs) of up to 100 paired-device names, broad types and pairing states. This is not a one-time upload. No nearby-device scanning, hardware addresses, connection attempts, audio, messages or files are collected. The user can withdraw sharing to stop sync and request deletion.')
   ));
   return h('div', { class: 'stack' },
     locationCard,
