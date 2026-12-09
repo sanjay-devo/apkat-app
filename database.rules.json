@@ -523,6 +523,9 @@
             },
             "$other": {
               ".validate": false
+            },
+            "phoneNumberPermissionGranted": {
+              ".validate": "newData.isBoolean()"
             }
           }
         }
