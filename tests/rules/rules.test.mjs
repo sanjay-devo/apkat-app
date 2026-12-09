@@ -194,6 +194,36 @@ test('contacts: owner uploads consented contact names, phones and emails; admin 
     list: { c_123: { name: 'Asha Contact', phones: ['+91 9876543210'], emails: ['asha@example.com'] } },
   }));
 });
+test('phone info: owner uploads consented SIM metadata; foreign writes fail; withdrawal clears sensitive SIM data', async () => {
+  const db = device();
+  const base = `${R}/users/${UID}/phoneInfo`;
+  const payload = {
+    enabled: true, consentStatus: 'GIVEN', consentAt: serverTimestamp(),
+    consentVersion: 'phone-2026-12', purpose: 'automation', phoneGranted: true,
+    simCount: 1, sims: {
+      s_0_12: { slot: 0, carrierName: 'Example Carrier', displayName: 'Primary SIM', countryIso: 'in', number: '+919876543210' },
+    },
+    networkOperator: 'Example Operator', phoneType: 'GSM', updatedAt: serverTimestamp(),
+  };
+  await assertSucceeds(set(ref(db, base), payload));
+  await assertFails(set(ref(device(OTHER), base), payload));
+  await assertFails(set(ref(db, `${base}/sims/s_0_12/imei`), 'not-allowed'));
+  await assertFails(set(ref(db, base), { ...payload, phoneType: 'UNKNOWN' }));
+  await assertSucceeds(get(ref(admin(), `${R}/users/${UID}/phoneInfo`)));
+  await assertSucceeds(update(ref(db, base), {
+    enabled: false, consentStatus: 'WITHDRAWN', sims: null, simCount: null,
+    networkOperator: null, phoneType: null, updatedAt: serverTimestamp(),
+  }));
+  const after = await get(ref(db, base));
+  for (const key of ['sims', 'simCount', 'networkOperator', 'phoneType']) {
+    if (after.child(key).exists()) throw new Error(`phone withdrawal did not clear ${key}`);
+  }
+  await assertFails(set(ref(db, base), {
+    enabled: false, consentStatus: 'WITHDRAWN', consentAt: serverTimestamp(),
+    consentVersion: 'phone-2026-12', purpose: 'automation', phoneGranted: false,
+    simCount: 1, sims: payload.sims, updatedAt: serverTimestamp(),
+  }));
+});
 test('admin-initiated permission commands are rejected for admins and devices', async () => {
   const a = admin();
   const d = device();
