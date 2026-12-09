@@ -56,6 +56,7 @@ export function mount(root, { params }) {
   let header = null;
   let tabBar = null;
   let body = null;
+  let contactPage = 0;
 
   function renderMissing() {
     header = null;
@@ -102,7 +103,12 @@ export function mount(root, { params }) {
     if (!data) return;
     body.setAttribute('aria-labelledby', `tab-${tab}`);
     const renderers = { profile: renderProfile, device: renderDevice, permissions: renderPermissions, 'shared-data': renderSharedData, telemetry: renderTelemetry, history: renderHistory };
-    replace(body, renderers[tab](data));
+    const viewData = tab === 'shared-data' ? {
+      ...data,
+      contactPage,
+      onContactPageChange: (nextPage) => { contactPage = nextPage; renderTab(); },
+    } : data;
+    replace(body, renderers[tab](viewData));
   }
 
   start();
@@ -185,7 +191,7 @@ function renderPermissions({ user, registry }) {
     h('div', { class: 'grid grid-cards' }, cards));
 }
 
-function renderSharedData({ user, registry }) {
+function renderSharedData({ user, registry, contactPage = 0, onContactPageChange = () => {} }) {
   // Show every active permission, not only permissions that define an optional data module.
   // Permission status/consent is already reported by the Android app under users/{uid}/permissions.
   const entries = activeRegistry(registry);
@@ -296,7 +302,12 @@ function renderSharedData({ user, registry }) {
     .sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
   const contactsGiven = contacts.consentStatus === 'GIVEN';
   const contactsActive = contacts.enabled === true && contactsGiven;
-  const contactRows = contactList.slice(0, 100).map((contact, index) => {
+  const CONTACTS_PER_PAGE = 100;
+  const contactPageCount = Math.max(1, Math.ceil(contactList.length / CONTACTS_PER_PAGE));
+  const safeContactPage = Math.min(Math.max(0, contactPage), contactPageCount - 1);
+  const pageStart = safeContactPage * CONTACTS_PER_PAGE;
+  const pageContacts = contactList.slice(pageStart, pageStart + CONTACTS_PER_PAGE);
+  const contactRows = pageContacts.map((contact, index) => {
     const phones = Array.isArray(contact.phones) ? contact.phones.filter(Boolean) : [];
     const emails = Array.isArray(contact.emails) ? contact.emails.filter(Boolean) : [];
     return h('div', { class: 'shared-record' },
@@ -321,9 +332,16 @@ function renderSharedData({ user, registry }) {
       ['Consent time', contacts.consentAt ? formatDateTime(contacts.consentAt) : '—'],
       ['Consent version', contacts.consentVersion || '—'],
     ]),
+    h('div', { class: 'row', style: { justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' } },
+      h('h3', { class: 'small' }, 'Shared contacts'),
+      contactList.length ? button('Export Excel (.xls)', { variant: 'secondary', iconName: 'download', onClick: () => exportContactsExcel(contactList, user.name || user.uid) }) : null),
     contactRows.length
-      ? h('div', { class: 'stack' }, h('h3', { class: 'small' }, 'Shared contacts'), ...contactRows,
-        contactList.length > 100 ? h('p', { class: 'caption' }, `Showing 100 of ${contactList.length} contacts.`) : null)
+      ? h('div', { class: 'stack' }, ...contactRows,
+        h('div', { class: 'row', style: { justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' } },
+          h('span', { class: 'caption' }, `Showing ${pageStart + 1}–${pageStart + contactRows.length} of ${contactList.length} contacts · Page ${safeContactPage + 1} of ${contactPageCount}`),
+          h('div', { class: 'row', style: { gap: '8px' } },
+            button('Previous', { variant: 'secondary', disabled: safeContactPage === 0, onClick: () => onContactPageChange(safeContactPage - 1) }),
+            button('Next', { variant: 'secondary', disabled: safeContactPage >= contactPageCount - 1, onClick: () => onContactPageChange(safeContactPage + 1) }))))
       : emptyState({ icon: 'users', title: 'No contacts received', message: contactsActive ? 'Waiting for the first contacts sync. Check that Contacts permission is enabled on the device.' : 'The user has not enabled contacts sharing, or has withdrawn consent.' }),
     h('p', { class: 'caption' }, 'Only contact names, phone numbers and email addresses are displayed. The user must explicitly agree in the Android consent dialog before sharing. The list refreshes about every 15 minutes and is deleted when consent is withdrawn or sharing is turned off.')
   ));
@@ -355,6 +373,32 @@ function renderSharedData({ user, registry }) {
     hasActivePermissions
       ? h('div', { class: 'grid grid-cards' }, cards)
       : h('div', { class: 'card' }, emptyState({ icon: 'shield', title: 'No active permissions', message: 'Enable permissions in Permission Management to see their device-reported status here.' })));
+}
+
+
+function exportContactsExcel(contacts, fileLabel) {
+  const escapeCell = (value) => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  const rows = contacts.map((contact) => [
+    contact.name || '',
+    Array.isArray(contact.phones) ? contact.phones.filter(Boolean).join(', ') : '',
+    Array.isArray(contact.emails) ? contact.emails.filter(Boolean).join(', ') : '',
+  ]);
+  const tableRows = [
+    ['Contact Name', 'Phone Number(s)', 'Email Address(es)'],
+    ...rows,
+  ].map((row) => `<tr>${row.map((cell) => `<td>${escapeCell(cell)}</td>`).join('')}</tr>`).join('');
+  const workbook = `<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body><table>${tableRows}</table></body></html>`;
+  const blob = new Blob(['\\ufeff', workbook], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  const safeName = String(fileLabel || 'user').replace(/[^a-z0-9_-]+/gi, '_').slice(0, 60) || 'user';
+  link.href = url;
+  link.download = `contacts_${safeName}_${new Date().toISOString().slice(0, 10)}.xls`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
 }
 
 function renderTelemetry({ user }) {
