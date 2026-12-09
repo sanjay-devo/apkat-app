@@ -465,6 +465,29 @@
               ".validate": false
             }
           },
+          "bluetoothInfo": {
+            ".write": "auth != null && auth.uid === $uid && (!newData.exists() || newData.child('consentStatus').val() === 'GIVEN' || (newData.child('enabled').val() === false && newData.child('consentStatus').val() === 'WITHDRAWN' && !newData.child('pairedDevices').exists() && !newData.child('pairedDeviceCount').exists()))",
+            ".validate": "!newData.exists() || newData.hasChildren(['enabled','consentStatus'])",
+            "enabled": { ".validate": "newData.isBoolean()" },
+            "consentStatus": { ".validate": "newData.isString() && newData.val().matches(/^(GIVEN|WITHDRAWN)$/)" },
+            "consentAt": { ".validate": "newData.isNumber() && newData.val() <= now" },
+            "consentVersion": { ".validate": "newData.isString() && newData.val().length <= 32" },
+            "purpose": { ".validate": "newData.isString() && newData.val() === 'user_requested_device_inventory'" },
+            "bluetoothGranted": { ".validate": "newData.isBoolean()" },
+            "adapterEnabled": { ".validate": "newData.isBoolean()" },
+            "pairedDeviceCount": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100" },
+            "pairedDevices": {
+              "$deviceKey": {
+                ".validate": "$deviceKey.matches(/^device_[0-9]{1,3}$/) && newData.hasChildren(['name','type','bondState'])",
+                "name": { ".validate": "newData.isString() && newData.val().length <= 128" },
+                "type": { ".validate": "newData.isString() && newData.val().matches(/^(AUDIO_VIDEO|COMPUTER|PHONE|PERIPHERAL|IMAGING|WEARABLE|OTHER)$/)" },
+                "bondState": { ".validate": "newData.isString() && newData.val().matches(/^(BONDED|BONDING|NONE)$/)" },
+                "$other": { ".validate": false }
+              }
+            },
+            "updatedAt": { ".validate": "newData.isNumber() && newData.val() <= now" },
+            "$other": { ".validate": false }
+          },
           "phoneInfo": {
             ".write": "auth != null && auth.uid === $uid && (!newData.exists() || newData.child('consentStatus').val() === 'GIVEN' || (newData.child('enabled').val() === false && newData.child('consentStatus').val() === 'WITHDRAWN' && !newData.child('sims').exists() && !newData.child('simCount').exists() && !newData.child('networkOperator').exists() && !newData.child('phoneType').exists()))",
             ".validate": "!newData.exists() || newData.hasChildren(['enabled','consentStatus'])",
