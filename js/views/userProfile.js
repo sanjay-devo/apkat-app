@@ -402,6 +402,8 @@ function renderSharedData({ user, registry, contactPage = 0, onContactPageChange
   const bluetooth = user.bluetoothInfo || {};
   const bluetoothDevices = Object.values(bluetooth.pairedDevices || {})
     .filter((device) => device && typeof device === 'object');
+  const connectedBluetoothDevices = Object.values(bluetooth.connectedDevices || {})
+    .filter((device) => device && typeof device === 'object');
   const bluetoothGiven = bluetooth.consentStatus === 'GIVEN';
   const bluetoothPermission = permissionState(user, 'bluetooth');
   const bluetoothActive = bluetooth.enabled === true && bluetoothGiven && bluetoothPermission.consent === 'GIVEN';
@@ -414,19 +416,27 @@ function renderSharedData({ user, registry, contactPage = 0, onContactPageChange
       ['Bluetooth Connect access', bluetooth.bluetoothGranted === true ? 'Allowed' : bluetooth.bluetoothGranted === false ? 'Not allowed' : 'Not reported'],
       ['Sharing consent', humanize(bluetoothPermission.consent)],
       ['Bluetooth adapter', bluetooth.adapterEnabled === true ? 'ON' : bluetooth.adapterEnabled === false ? 'OFF' : 'Not reported'],
-      ['Paired devices', typeof bluetooth.pairedDeviceCount === 'number' ? bluetooth.pairedDeviceCount : bluetoothDevices.length],
+      ['Paired devices', bluetoothActive ? (typeof bluetooth.pairedDeviceCount === 'number' ? bluetooth.pairedDeviceCount : bluetoothDevices.length) : '—'],
+      ['Currently connected (GATT)', bluetoothActive ? (typeof bluetooth.connectedDeviceCount === 'number' ? bluetooth.connectedDeviceCount : connectedBluetoothDevices.length) : '—'],
       ['Last sync', bluetooth.updatedAt ? `${relativeTime(bluetooth.updatedAt, serverNow())} · ${formatDateTime(bluetooth.updatedAt)}` : 'No Bluetooth data received'],
       ['Consent time', bluetooth.consentAt ? formatDateTime(bluetooth.consentAt) : '—'],
       ['Consent version', bluetooth.consentVersion || '—'],
     ]),
-    bluetoothDevices.length
+    connectedBluetoothDevices.length && bluetoothActive
+      ? h('div', { class: 'stack' },
+        h('h3', { class: 'small' }, 'Currently connected devices'),
+        ...connectedBluetoothDevices.slice(0, 100).map((device, index) => h('div', { class: 'shared-record' },
+          h('strong', { class: 'small' }, device.name || `Connected device ${index + 1}`),
+          dl([['Type', humanize(device.type || 'OTHER')], ['Connection', 'Connected'], ['Profile', device.profile || 'GATT']]))))
+      : emptyState({ icon: 'bluetooth', title: 'No connected devices reported', message: bluetoothActive ? 'No connected Bluetooth GATT devices were reported in the latest refresh.' : 'Sharing is stopped; connected-device data is not available.' }),
+    bluetoothDevices.length && bluetoothActive
       ? h('div', { class: 'stack' },
         h('h3', { class: 'small' }, 'Paired devices'),
         ...bluetoothDevices.slice(0, 100).map((device, index) => h('div', { class: 'shared-record' },
           h('strong', { class: 'small' }, device.name || `Paired device ${index + 1}`),
           dl([['Type', humanize(device.type || 'OTHER')], ['Pairing state', humanize(device.bondState || 'UNKNOWN')]]))))
       : emptyState({ icon: 'bluetooth', title: 'No paired devices received', message: bluetoothActive ? 'The device sent an empty paired-device list, or Bluetooth was off.' : 'The user has not sent Bluetooth data or has withdrawn consent.' }),
-    h('p', { class: 'caption' }, 'User-consented recurring sync (about once per second while the visible foreground service runs) of up to 100 paired-device names, broad types and pairing states. This is not a one-time upload. No nearby-device scanning, hardware addresses, connection attempts, audio, messages or files are collected. The user can withdraw sharing to stop sync and request deletion.')
+    h('p', { class: 'caption' }, 'User-consented sync refreshes about every 5 seconds while the visible foreground service runs. Paired-device inventory includes up to 100 paired devices. Connected-device reporting currently uses Android's GATT connected-device API; classic Bluetooth profile connections (such as some audio devices) may not be exposed by this API and therefore may not appear. No nearby-device scanning, hardware addresses, connection attempts, audio, messages or files are collected. The dashboard updates from Firebase changes as new snapshots arrive. The user can withdraw sharing to stop sync and request deletion.')
   ));
   return h('div', { class: 'stack' },
     locationCard,
