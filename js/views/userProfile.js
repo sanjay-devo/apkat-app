@@ -365,8 +365,42 @@ function renderSharedData({ user, registry, contactPage = 0, onContactPageChange
     hasCoords ? h('a', { class: 'btn btn-secondary', href: `https://www.google.com/maps?q=${loc.latitude},${loc.longitude}`, target: '_blank', rel: 'noopener noreferrer' }, 'Open in Google Maps') : null,
     h('p', { class: 'caption' }, 'Android Fine Location access and live-location sharing are separate. The device user must explicitly agree in the app’s Data Sharing screen. Consent expires after 72 hours; expired consent is not treated as active and coordinates are hidden. Updates target approximately 10 seconds while the foreground location service is active.')
   ));
+  const phoneInfo = user.phoneInfo || {};
+  const phoneGiven = phoneInfo.consentStatus === 'GIVEN';
+  const phoneActive = phoneInfo.enabled === true && phoneGiven;
+  const simEntries = Object.values(phoneInfo.sims || {})
+    .filter((sim) => sim && typeof sim === 'object')
+    .sort((a, b) => (Number(a.slot) || 0) - (Number(b.slot) || 0));
+  const phoneCard = card('Phone', h('div', { class: 'stack' },
+    h('div', { class: 'chip-row' },
+      badge(phoneActive ? 'Sharing active' : 'Sharing stopped', phoneActive ? 'success' : 'neutral'),
+      badge(phoneInfo.consentStatus === 'WITHDRAWN' ? 'Consent withdrawn' : phoneGiven ? 'Consent given' : 'Opt-in needed', 'neutral')),
+    dl([
+      ['Phone permission', phoneInfo.phoneGranted === true ? 'Allowed' : phoneInfo.phoneGranted === false ? 'Not allowed' : 'Not reported'],
+      ['SIM count', typeof phoneInfo.simCount === 'number' ? phoneInfo.simCount : simEntries.length],
+      ['Network operator', phoneInfo.networkOperator || '—'],
+      ['Phone type', phoneInfo.phoneType || '—'],
+      ['Last sync', phoneInfo.updatedAt ? `${relativeTime(phoneInfo.updatedAt, serverNow())} · ${formatDateTime(phoneInfo.updatedAt)}` : 'No phone info received'],
+      ['Consent time', phoneInfo.consentAt ? formatDateTime(phoneInfo.consentAt) : '—'],
+      ['Consent version', phoneInfo.consentVersion || '—'],
+    ]),
+    simEntries.length
+      ? h('div', { class: 'stack' },
+        h('h3', { class: 'small' }, 'SIM details'),
+        ...simEntries.map((sim, index) => h('div', { class: 'shared-record' },
+          h('strong', { class: 'small' }, `SIM ${Number.isFinite(Number(sim.slot)) ? Number(sim.slot) + 1 : index + 1}`),
+          dl([
+            ['Carrier', sim.carrierName || '—'],
+            ['SIM name', sim.displayName || '—'],
+            ['Country', sim.countryIso ? String(sim.countryIso).toUpperCase() : '—'],
+            ['Phone number', sim.number || 'Not provided by Android'],
+          ]))))
+      : emptyState({ icon: 'phone', title: 'No SIM details received', message: phoneActive ? 'Phone consent is active. SIM information will appear when the device can read it.' : 'The user has not enabled Phone sharing, or has withdrawn consent.' }),
+    h('p', { class: 'caption' }, 'Shows SIM slot, carrier, SIM name, country, phone number when Android allows, network operator and phone type. The device user must explicitly agree in the Phone consent flow. IMEI, serial numbers, call history, SMS and recordings are not collected. Data refreshes about every 15 minutes and is deleted when consent is withdrawn.')
+  ));
   return h('div', { class: 'stack' },
     locationCard,
+    phoneCard,
     appUsageCard,
     contactsCard,
     notice('Every active permission is listed here, including permissions that share status only. Device status and in-app consent are stored separately. Private content such as message contents, call logs, recordings, full contact lists and other apps’ notification contents is not automatically uploaded.', { tone: 'info' }),
