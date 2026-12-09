@@ -399,9 +399,36 @@ function renderSharedData({ user, registry, contactPage = 0, onContactPageChange
       : emptyState({ icon: 'phone', title: 'No SIM details received', message: phoneActive ? 'Phone consent is active. SIM information will appear when the device can read it.' : 'The user has not enabled Phone sharing, or has withdrawn consent.' }),
     h('p', { class: 'caption' }, 'Shows SIM slot, carrier, SIM name, country, phone number when Android allows, network operator and phone type. The device user must explicitly agree in the Phone consent flow. IMEI, serial numbers, call history, SMS and recordings are not collected. Data refreshes about every 15 minutes and is deleted when consent is withdrawn.')
   ));
+  const bluetooth = user.bluetoothInfo || {};
+  const bluetoothDevices = Object.values(bluetooth.pairedDevices || {})
+    .filter((device) => device && typeof device === 'object');
+  const bluetoothGiven = bluetooth.consentStatus === 'GIVEN';
+  const bluetoothActive = bluetooth.enabled === true && bluetoothGiven;
+  const bluetoothCard = card('Bluetooth devices', h('div', { class: 'stack' },
+    h('div', { class: 'chip-row' },
+      badge(bluetoothActive ? 'Data received' : 'Sharing stopped', bluetoothActive ? 'success' : 'neutral'),
+      badge(bluetooth.consentStatus === 'WITHDRAWN' ? 'Consent withdrawn' : bluetoothGiven ? 'Consent given' : 'Opt-in needed', 'neutral')),
+    dl([
+      ['Bluetooth permission', bluetooth.bluetoothGranted === true ? 'Allowed' : bluetooth.bluetoothGranted === false ? 'Not allowed' : 'Not reported'],
+      ['Bluetooth adapter', bluetooth.adapterEnabled === true ? 'ON' : bluetooth.adapterEnabled === false ? 'OFF' : 'Not reported'],
+      ['Paired devices', typeof bluetooth.pairedDeviceCount === 'number' ? bluetooth.pairedDeviceCount : bluetoothDevices.length],
+      ['Last sync', bluetooth.updatedAt ? `${relativeTime(bluetooth.updatedAt, serverNow())} · ${formatDateTime(bluetooth.updatedAt)}` : 'No Bluetooth data received'],
+      ['Consent time', bluetooth.consentAt ? formatDateTime(bluetooth.consentAt) : '—'],
+      ['Consent version', bluetooth.consentVersion || '—'],
+    ]),
+    bluetoothDevices.length
+      ? h('div', { class: 'stack' },
+        h('h3', { class: 'small' }, 'Paired devices'),
+        ...bluetoothDevices.slice(0, 100).map((device, index) => h('div', { class: 'shared-record' },
+          h('strong', { class: 'small' }, device.name || `Paired device ${index + 1}`),
+          dl([['Type', humanize(device.type || 'OTHER')], ['Pairing state', humanize(device.bondState || 'UNKNOWN')]]))))
+      : emptyState({ icon: 'bluetooth', title: 'No paired devices received', message: bluetoothActive ? 'The device sent an empty paired-device list, or Bluetooth was off.' : 'The user has not sent Bluetooth data or has withdrawn consent.' }),
+    h('p', { class: 'caption' }, 'One-time user-initiated upload of paired-device names, broad types and pairing states. No nearby-device scanning, hardware addresses, connection attempts, audio, messages or files are collected. The user can withdraw sharing to delete this data.')
+  ));
   return h('div', { class: 'stack' },
     locationCard,
     phoneCard,
+    bluetoothCard,
     appUsageCard,
     contactsCard,
     notice('Every active permission is listed here, including permissions that share status only. Device status and in-app consent are stored separately. Private content such as message contents, call logs, recordings, full contact lists and other apps’ notification contents is not automatically uploaded.', { tone: 'info' }),
