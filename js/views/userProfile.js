@@ -377,6 +377,7 @@ function renderSharedData({ user, registry, contactPage = 0, onContactPageChange
       badge(phoneInfo.consentStatus === 'WITHDRAWN' ? 'Consent withdrawn' : phoneGiven ? 'Consent given' : 'Opt-in needed', 'neutral')),
     dl([
       ['Phone permission', phoneInfo.phoneGranted === true ? 'Allowed' : phoneInfo.phoneGranted === false ? 'Not allowed' : 'Not reported'],
+      ['Phone number permission', phoneInfo.phoneNumberPermissionGranted === true ? 'Allowed' : phoneInfo.phoneNumberPermissionGranted === false ? 'Not allowed' : 'Not reported'],
       ['SIM count', typeof phoneInfo.simCount === 'number' ? phoneInfo.simCount : simEntries.length],
       ['Network operator', phoneInfo.networkOperator || '—'],
       ['Phone type', phoneInfo.phoneType || '—'],
